@@ -64,4 +64,11 @@ export const geoSocorroApi = {
       body: JSON.stringify(payload),
     });
   },
+
+  async getOccurrence(id, token) {
+    const data = await request(`/ocorrencias/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.ocorrencia;
+  },
 };
