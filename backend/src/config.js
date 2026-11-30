@@ -11,7 +11,7 @@ module.exports = {
   porta: Number(process.env.PORT) || 3000,
   jwtSecret: process.env.JWT_SECRET || "segredo-apenas-para-desenvolvimento",
   jwtExpiraEm: process.env.JWT_EXPIRA_EM || "1h",
-  corsOrigins: (process.env.CORS_ORIGINS || "http://localhost:5173,http://localhost:8081")
+  corsOrigins: (process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8081")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean),
