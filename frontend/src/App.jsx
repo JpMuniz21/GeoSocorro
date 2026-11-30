@@ -29,7 +29,7 @@ export default function App() {
 
   async function carregarInicial(token) {
     try {
-      const [occ, und] = await Promise.all([socorristasApi.getOcorrencias(token), socorristasApi.getUnidades()]);
+      const [occ, und] = await Promise.all([socorristasApi.getOcorrencias(token), socorristasApi.getUnidades(token)]);
       setOcorrencias(occ);
       setChamadoPendente(occ.find((o) => o.status === 'aberta') || null);
       setUnidades(und);
@@ -86,11 +86,30 @@ export default function App() {
 
   // cadastra viatura diretamente na tabela da aba
   const handleCadastrarUnidade = async (dados) => {
-    const nova = { id: Date.now(), ...dados };
-    setUnidades((prev) => {
-      if (prev.some((u) => u.id === nova.id)) return prev;
-      return [nova, ...prev];
-    });
+    try {
+      await socorristasApi.cadastrarUnidade(dados, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível cadastrar a unidade.');
+    }
+  };
+
+  const handleAtualizarUnidade = async (id, dados) => {
+    try {
+      await socorristasApi.atualizarUnidade(id, dados, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível atualizar a unidade.');
+    }
+  };
+
+  const handleRemoverUnidade = async (id) => {
+    try {
+      await socorristasApi.removerUnidade(id, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível remover a unidade.');
+    }
   };
 
   // metricas operacionais rapidas para o topo
@@ -262,6 +281,7 @@ export default function App() {
         {/* banner de despacho prioritario */}
         <NotificationBanner
           chamado={chamadoPendente}
+          unidades={unidades}
           onDespachar={handleDespachar}
         />
 
@@ -269,6 +289,7 @@ export default function App() {
         {tab === 'ocorrencias' ? (
           <OccurrenceList
             ocorrencias={ocorrencias}
+            unidades={unidades}
             onAtualizarStatus={handleAtualizarStatus}
             onVerHistorico={handleVerHistorico}
             onDespachar={handleDespachar}
@@ -277,6 +298,8 @@ export default function App() {
           <UnitsManagement
             unidades={unidades}
             onCadastrar={handleCadastrarUnidade}
+            onAtualizar={handleAtualizarUnidade}
+            onRemover={handleRemoverUnidade}
           />
         )}
 

@@ -5,7 +5,7 @@ const rateLimit = require("express-rate-limit");
 const { z } = require("zod");
 const config = require("../config");
 const { autenticar, autorizar } = require("../middlewares/geral");
-const { naoAutenticado, conflito } = require("../erros");
+const { naoAutenticado, conflito, naoEncontrado } = require("../erros");
 const { PERFIS, STATUS } = require("../constantes");
 const { buscarPorCep } = require('../servicos/geocodificacao');
 
@@ -36,6 +36,15 @@ const campos = {
   estado: z.string().trim().toUpperCase().pipe(z.enum(UFS)),
   descricao: texto(0, 500).optional(),
 };
+const unidadeSchema = z
+  .object({
+    nome: texto(2, 80),
+    tipo: texto(2, 80),
+    base: texto(2, 80),
+    status: z.enum(["disponivel", "em_deslocamento", "indisponivel"]).optional(),
+  })
+  .strict();
+const unidadePatchSchema = unidadeSchema.partial().refine((dados) => Object.keys(dados).length > 0, "Informe ao menos um campo");
 const ocorrenciaUsuarioSchema = z.object(campos).strict();
 const ocorrenciaCentralSchema = z
   .object({ ...campos, unidadesCandidatas: z.array(z.number().int().positive()).max(20).optional() })
@@ -135,6 +144,42 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
     rota(async (req, res) => {
       const schema = req.usuario.perfil === PERFIS.USUARIO ? ocorrenciaUsuarioSchema : ocorrenciaCentralSchema;
       res.status(201).json({ ocorrencia: await servico.criar(req.usuario, schema.parse(req.body)) });
+    })
+  );
+
+  r.get(
+    "/unidades",
+    autorizar(PERFIS.CENTRAL, PERFIS.ADMIN, PERFIS.SOCORRISTA),
+    rota(async (req, res) => {
+      res.json({ unidades: await repo.listarUnidades() });
+    })
+  );
+
+  r.post(
+    "/unidades",
+    autorizar(PERFIS.CENTRAL, PERFIS.ADMIN),
+    rota(async (req, res) => {
+      res.status(201).json({ unidade: await repo.criarUnidade({ status: "disponivel", ...unidadeSchema.parse(req.body) }) });
+    })
+  );
+
+  r.patch(
+    "/unidades/:id",
+    autorizar(PERFIS.CENTRAL, PERFIS.ADMIN),
+    rota(async (req, res) => {
+      const unidade = await repo.atualizarUnidade(idSchema.parse(req.params.id), unidadePatchSchema.parse(req.body));
+      if (!unidade) throw naoEncontrado("Unidade não encontrada");
+      res.json({ unidade });
+    })
+  );
+
+  r.delete(
+    "/unidades/:id",
+    autorizar(PERFIS.CENTRAL, PERFIS.ADMIN),
+    rota(async (req, res) => {
+      const removida = await repo.removerUnidade(idSchema.parse(req.params.id));
+      if (!removida) throw naoEncontrado("Unidade não encontrada");
+      res.status(204).end();
     })
   );
 

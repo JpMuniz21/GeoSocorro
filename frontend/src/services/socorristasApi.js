@@ -1,13 +1,6 @@
 // Camada de integração do painel operacional com a API do GeoSocorro.
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-// Enquanto o CRUD de unidades não é exposto pelo backend, estas são as duas
-// unidades já existentes no repositório em memória e aptas a receber despacho.
-const unidadesDisponiveis = [
-  { id: 1, nome: 'Unidade 1', tipo: 'SAMU', base: 'Base Norte', status: 'DISPONÍVEL' },
-  { id: 2, nome: 'Unidade 2', tipo: 'SAMU', base: 'Base Sul', status: 'DISPONÍVEL' },
-];
-
 async function request(path, { token, ...options } = {}) {
   let response;
   try {
@@ -66,7 +59,30 @@ export const socorristasApi = {
     }));
   },
 
-  async getUnidades() {
-    return unidadesDisponiveis;
+  async getUnidades(token) {
+    const data = await request('/unidades', { token });
+    return data.unidades || [];
+  },
+
+  async cadastrarUnidade(dados, token) {
+    const data = await request('/unidades', {
+      method: 'POST',
+      token,
+      body: JSON.stringify(dados),
+    });
+    return data.unidade;
+  },
+
+  async atualizarUnidade(id, dados, token) {
+    const data = await request(`/unidades/${id}`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify(dados),
+    });
+    return data.unidade;
+  },
+
+  async removerUnidade(id, token) {
+    await request(`/unidades/${id}`, { method: 'DELETE', token });
   },
 };

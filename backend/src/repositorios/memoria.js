@@ -11,6 +11,11 @@ function createRepo() {
     { id: 6, nome: "Usuário Demo", email: "usuario@geosocorro.local", perfil: PERFIS.USUARIO, unidadeId: null, senhaHash: bcrypt.hashSync("usuario123", 8) },
   ];
   let seqUsuario = 7;
+  const unidades = [
+    { id: 1, nome: "Unidade 1", tipo: "SAMU", base: "Base Norte", status: "disponivel" },
+    { id: 2, nome: "Unidade 2", tipo: "SAMU", base: "Base Sul", status: "disponivel" },
+  ];
+  let seqUnidade = 3;
   const ocorrencias = new Map();
   const historico = [];
   const notificacoes = [];
@@ -38,6 +43,27 @@ function createRepo() {
     },
     async socorristasDaUnidade(unidadeId) {
       return usuarios.filter((u) => u.perfil === PERFIS.SOCORRISTA && u.unidadeId === unidadeId);
+    },
+
+    async listarUnidades() {
+      return unidades.map((u) => ({ ...u }));
+    },
+    async criarUnidade(dados) {
+      const unidade = { id: seqUnidade++, ...dados };
+      unidades.push(unidade);
+      return { ...unidade };
+    },
+    async atualizarUnidade(id, dados) {
+      const unidade = unidades.find((u) => u.id === Number(id));
+      if (!unidade) return null;
+      Object.assign(unidade, dados);
+      return { ...unidade };
+    },
+    async removerUnidade(id) {
+      const indice = unidades.findIndex((u) => u.id === Number(id));
+      if (indice < 0) return false;
+      unidades.splice(indice, 1);
+      return true;
     },
 
     // Em produção, a criação é da Pessoa 1; aqui existe para testes e demo.
