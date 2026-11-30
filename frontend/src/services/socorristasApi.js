@@ -42,6 +42,13 @@ export const socorristasApi = {
     });
   },
 
+  async iniciarAnalise(id, token) {
+    return request(`/ocorrencias/${id}/analise`, {
+      method: 'POST',
+      token,
+    });
+  },
+
   async atualizarStatus(id, status, token) {
     return request(`/ocorrencias/${id}/status`, {
       method: 'PATCH',

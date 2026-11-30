@@ -71,4 +71,11 @@ export const geoSocorroApi = {
     });
     return data.ocorrencia;
   },
+
+  async getHistory(id, token) {
+    const data = await request(`/ocorrencias/${id}/historico`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.historico || [];
+  },
 };

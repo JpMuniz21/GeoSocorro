@@ -198,6 +198,23 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
     })
   );
 
+  // Marca o momento em que a Central iniciou a triagem, sem alterar o status
+  // operacional da ocorrência. Esse evento alimenta a linha do tempo do cidadão.
+  r.post(
+    "/ocorrencias/:id/analise",
+    autorizar(PERFIS.CENTRAL, PERFIS.ADMIN),
+    rota(async (req, res) => {
+      const id = idSchema.parse(req.params.id);
+      await servico.detalhar(id, req.usuario);
+      await repo.registrarEvento(id, {
+        usuarioId: req.usuario.id,
+        acao: "analise_iniciada",
+        motivo: "Central iniciou a análise da solicitação",
+      });
+      res.json({ ocorrencia: await servico.detalhar(id, req.usuario) });
+    })
+  );
+
   r.post(
     "/ocorrencias/:id/notificar",
     autorizar(PERFIS.CENTRAL, PERFIS.ADMIN),

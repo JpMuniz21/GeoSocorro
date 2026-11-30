@@ -34,6 +34,7 @@ export default function TrackingScreen() {
   const { request, protocol, session, resetRequest } = useRequest();
   const protocolId = protocol?.id || '—';
   const [occurrence, setOccurrence] = useState(protocol);
+  const [history, setHistory] = useState([]);
   const [updateError, setUpdateError] = useState('');
 
   useEffect(() => {
@@ -42,9 +43,13 @@ export default function TrackingScreen() {
     let active = true;
     const refresh = async () => {
       try {
-        const updated = await geoSocorroApi.getOccurrence(protocol.id, session.token);
+        const [updated, events] = await Promise.all([
+          geoSocorroApi.getOccurrence(protocol.id, session.token),
+          geoSocorroApi.getHistory(protocol.id, session.token),
+        ]);
         if (active) {
           setOccurrence(updated);
+          setHistory(events);
           setUpdateError('');
         }
       } catch {
@@ -62,7 +67,13 @@ export default function TrackingScreen() {
 
   const currentStatus = occurrence?.status || protocol?.status || 'aberta';
   const stage = stageByStatus[currentStatus] ?? 0;
-  const timeline = steps.map((item, index) => ({ ...item, active: index <= stage }));
+  const eventTime = (action) => history.find((event) => event.acao === action)?.em;
+  const formatTime = (time) => time ? new Date(time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—';
+  const timeline = steps.map((item, index) => ({
+    ...item,
+    active: index <= stage,
+    time: formatTime(eventTime(['solicitacao_criada', 'analise_iniciada', 'notificada', 'status_em_deslocamento', 'status_finalizada'][index])),
+  }));
 
   function startNewRequest() {
     resetRequest();
@@ -88,7 +99,7 @@ export default function TrackingScreen() {
           {timeline.map((item, index) => (
             <View key={item.title} style={styles.timelineItem}>
               <View style={styles.rail}><View style={[styles.dot, item.active && styles.dotActive]} />{index < timeline.length - 1 ? <View style={[styles.line, item.active && styles.lineActive]} /> : null}</View>
-              <View style={styles.timelineCopy}><Text style={[styles.timelineTitle, item.active && styles.timelineTitleActive]}>{item.title}</Text>{item.text ? <Text style={styles.timelineText}>{item.text}</Text> : null}</View>
+              <View style={styles.timelineCopy}><View style={styles.timelineHeader}><Text style={[styles.timelineTitle, item.active && styles.timelineTitleActive]}>{item.title}</Text><Text style={styles.timelineTime}>{item.time}</Text></View>{item.text ? <Text style={styles.timelineText}>{item.text}</Text> : null}</View>
             </View>
           ))}
         </View>
@@ -104,6 +115,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFFFFF' }, content: { padding: 24, paddingTop: 42, paddingBottom: 105 }, successIcon: { alignSelf: 'center', width: 72, height: 72, borderRadius: 36, backgroundColor: '#EE2636', alignItems: 'center', justifyContent: 'center', marginBottom: 18, shadowColor: '#EE2636', shadowOpacity: 0.25, shadowRadius: 14, elevation: 5 }, check: { color: '#FFFFFF', fontSize: 37, fontWeight: '800' },
   title: { textAlign: 'center', color: '#132238', fontSize: 27, fontWeight: '800', letterSpacing: -0.6 }, subtitle: { textAlign: 'center', color: '#68758A', fontSize: 14, lineHeight: 21, marginTop: 8, paddingHorizontal: 16 },
   protocolCard: { marginTop: 27, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E6EAF0', padding: 15, flexDirection: 'row', alignItems: 'center', gap: 12, shadowColor: '#1B2A3D', shadowOpacity: 0.05, shadowRadius: 12, elevation: 2 }, protocolSymbol: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFF0F2', justifyContent: 'center', alignItems: 'center' }, protocolSymbolText: { color: '#EE2636', fontSize: 21, fontWeight: '800' }, protocolLabel: { color: '#8895A7', fontSize: 9, fontWeight: '800', letterSpacing: 0.8 }, protocol: { color: '#18263A', fontSize: 17, fontWeight: '800', marginTop: 2 }, protocolType: { color: '#69778C', fontSize: 11, marginTop: 2, textTransform: 'capitalize' }, statusBadge: { marginLeft: 'auto', color: '#B91C2A', backgroundColor: '#FFF0F2', overflow: 'hidden', borderRadius: 8, fontSize: 10, paddingHorizontal: 8, paddingVertical: 4, fontWeight: '800', maxWidth: 116, textAlign: 'center' },
-  sectionTitle: { color: '#1B2A3D', fontSize: 15, fontWeight: '800', marginTop: 27, marginBottom: 6 }, updateInfo: { color: '#748196', fontSize: 11, marginBottom: 15 }, updateError: { color: '#C81E2D', fontSize: 11, marginBottom: 15 }, timeline: { gap: 0 }, timelineItem: { flexDirection: 'row', minHeight: 63 }, rail: { width: 27, alignItems: 'center' }, dot: { width: 12, height: 12, borderRadius: 7, borderWidth: 2, borderColor: '#D8DEE8', backgroundColor: '#FFFFFF', zIndex: 1 }, dotActive: { backgroundColor: '#EE2636', borderColor: '#EE2636' }, line: { position: 'absolute', top: 12, bottom: -1, width: 2, backgroundColor: '#E1E6ED' }, lineActive: { backgroundColor: '#F9A1A9' }, timelineCopy: { flex: 1, paddingBottom: 15 }, timelineTitle: { color: '#7D899B', fontSize: 14, fontWeight: '700' }, timelineTitleActive: { color: '#1A2A3E' }, timelineText: { color: '#7D899B', fontSize: 12, marginTop: 4, lineHeight: 17 },
+  sectionTitle: { color: '#1B2A3D', fontSize: 15, fontWeight: '800', marginTop: 27, marginBottom: 6 }, updateInfo: { color: '#748196', fontSize: 11, marginBottom: 15 }, updateError: { color: '#C81E2D', fontSize: 11, marginBottom: 15 }, timeline: { gap: 0 }, timelineItem: { flexDirection: 'row', minHeight: 63 }, rail: { width: 27, alignItems: 'center' }, dot: { width: 12, height: 12, borderRadius: 7, borderWidth: 2, borderColor: '#D8DEE8', backgroundColor: '#FFFFFF', zIndex: 1 }, dotActive: { backgroundColor: '#EE2636', borderColor: '#EE2636' }, line: { position: 'absolute', top: 12, bottom: -1, width: 2, backgroundColor: '#E1E6ED' }, lineActive: { backgroundColor: '#F9A1A9' }, timelineCopy: { flex: 1, paddingBottom: 15 }, timelineHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 }, timelineTitle: { color: '#7D899B', fontSize: 14, fontWeight: '700', flex: 1 }, timelineTime: { color: '#7D899B', fontSize: 12, fontWeight: '700' }, timelineTitleActive: { color: '#1A2A3E' }, timelineText: { color: '#7D899B', fontSize: 12, marginTop: 4, lineHeight: 17 },
   addressCard: { marginTop: 9, backgroundColor: '#F7F9FC', borderRadius: 14, padding: 15 }, addressLabel: { color: '#8290A2', fontSize: 10, fontWeight: '800', letterSpacing: 0.8 }, address: { color: '#25354A', fontSize: 14, fontWeight: '800', marginTop: 7 }, addressSub: { color: '#6F7D91', fontSize: 12, marginTop: 4 }, footer: { padding: 16, borderTopWidth: 1, borderColor: '#EEF1F5' }, button: { minHeight: 53, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#EE2636', borderRadius: 14 }, buttonText: { color: '#D91D2C', fontWeight: '800', fontSize: 14 },
 });

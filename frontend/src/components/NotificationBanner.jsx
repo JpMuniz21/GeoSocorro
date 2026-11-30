@@ -1,6 +1,6 @@
 
 // alerta topo em tons de azul pastel com botao de chamada em alto destaque
-export default function NotificationBanner({ chamado, unidades, onDespachar }) {
+export default function NotificationBanner({ chamado, unidades, onIniciarAnalise, onDespachar }) {
   if (!chamado) return null;
   const disponiveis = unidades.filter((unidade) => unidade.status === 'disponivel');
 
@@ -63,6 +63,7 @@ export default function NotificationBanner({ chamado, unidades, onDespachar }) {
 
       {/* botoes com destaque maximo para o aceite de chamada */}
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <button onClick={() => onIniciarAnalise(chamado.id)} style={analysisButton}>Iniciar análise</button>
         {disponiveis.length ? disponiveis.map((unidade, index) => (
           <button key={unidade.id} onClick={() => onDespachar(chamado.id, unidade.id)} style={index === 0 ? primaryButton : secondaryButton}>
             Despachar {unidade.nome}
@@ -75,3 +76,4 @@ export default function NotificationBanner({ chamado, unidades, onDespachar }) {
 
 const primaryButton = { background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: '#ffffff', border: '1px solid rgba(255, 255, 255, 0.3)', padding: '11px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer', boxShadow: '0 6px 16px rgba(2, 132, 199, 0.4), 0 2px 4px rgba(2, 132, 199, 0.25)' };
 const secondaryButton = { backgroundColor: '#ffffff', color: '#0369a1', border: '1px solid #bae6fd', padding: '11px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };
+const analysisButton = { backgroundColor: '#ffffff', color: '#475569', border: '1px solid #cbd5e1', padding: '11px 16px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };

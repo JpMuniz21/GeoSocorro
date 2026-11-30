@@ -46,7 +46,7 @@ const statusConfig = {
 };
 
 // lista chamados operacionais com botao de chamada em destaque
-export default function OccurrenceList({ ocorrencias, unidades, onAtualizarStatus, onVerHistorico, onDespachar }) {
+export default function OccurrenceList({ ocorrencias, unidades, onAtualizarStatus, onVerHistorico, onIniciarAnalise, onDespachar }) {
   const disponiveis = unidades.filter((unidade) => unidade.status === 'disponivel');
   return (
     <div
@@ -177,7 +177,10 @@ export default function OccurrenceList({ ocorrencias, unidades, onAtualizarStatu
                 {/* acoes de transicao, historico e edicao com alto destaque */}
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                   {item.status === 'aberta' && (
-                    disponiveis.map((unidade, index) => <button key={unidade.id} onClick={() => onDespachar(item.id, unidade.id)} style={index === 0 ? styles.dispatchButton : styles.secondaryDispatchButton}>Despachar {unidade.nome}</button>)
+                    <>
+                      <button onClick={() => onIniciarAnalise(item.id)} style={styles.secondaryDispatchButton}>Iniciar análise</button>
+                      {disponiveis.map((unidade, index) => <button key={unidade.id} onClick={() => onDespachar(item.id, unidade.id)} style={index === 0 ? styles.dispatchButton : styles.secondaryDispatchButton}>Despachar {unidade.nome}</button>)}
+                    </>
                   )}
 
                   {item.status === 'aceita' && (

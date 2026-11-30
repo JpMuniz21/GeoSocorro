@@ -63,6 +63,15 @@ export default function App() {
     }
   };
 
+  const handleIniciarAnalise = async (id) => {
+    try {
+      await socorristasApi.iniciarAnalise(id, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível iniciar a análise.');
+    }
+  };
+
   // transicao em tempo real de status da ocorrencia sem recarregar tela
   const handleAtualizarStatus = async (id, status) => {
     try {
@@ -282,6 +291,7 @@ export default function App() {
         <NotificationBanner
           chamado={chamadoPendente}
           unidades={unidades}
+          onIniciarAnalise={handleIniciarAnalise}
           onDespachar={handleDespachar}
         />
 
@@ -292,6 +302,7 @@ export default function App() {
             unidades={unidades}
             onAtualizarStatus={handleAtualizarStatus}
             onVerHistorico={handleVerHistorico}
+            onIniciarAnalise={handleIniciarAnalise}
             onDespachar={handleDespachar}
           />
         ) : (
