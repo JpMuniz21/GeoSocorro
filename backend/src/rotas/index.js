@@ -112,6 +112,15 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
     })
   );
 
+  // Consulta pública: o aplicativo preenche o endereço antes do login/abertura
+  // da ocorrência. A rota precisa ficar antes do middleware de autenticação.
+  r.get(
+    "/cep/:cep",
+    rota(async (req, res) => {
+      res.json(await buscarPorCep(req.params.cep));
+    })
+  );
+
   r.use(autenticar);
 
   r.use((req, res, next) => {
@@ -187,17 +196,8 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
       res.json({ notificacoes: await repo.listarNotificacoes(req.usuario.id) });
     })
   );
-
   return r;
 }
-router.get('/cep/:cep', async (req, res, next) => {
-  try {
-    const resultado = await buscarPorCep(req.params.cep);
-    res.json(resultado);
-  } catch (err) {
-    next(err);
-  }
-});
 
 
 module.exports = { criarRotas };

@@ -19,12 +19,12 @@ export default function HomeScreen() {
           <Text style={styles.noticeText}>Este aplicativo é acadêmico. Em uma emergência real, ligue 192.</Text>
         </View>
 
-        <Pressable style={styles.primaryButton} onPress={() => router.push('/location')}>
+        <Pressable style={styles.primaryButton} onPress={() => router.push('/auth')}>
           <Text style={styles.primaryIcon}>✚</Text>
           <Text style={styles.primaryText}>Solicitar ajuda</Text>
         </Pressable>
 
-        <Pressable style={styles.secondaryButton} onPress={() => router.push('/tracking')}>
+        <Pressable style={styles.secondaryButton} onPress={() => router.push('/auth')}>
           <Text style={styles.secondaryIcon}>◷</Text>
           <View>
             <Text style={styles.secondaryTitle}>Meus chamados</Text>
