@@ -8,7 +8,10 @@ const TRANSICOES = {
   [`${S.NOTIFICADA}>${S.ACEITA}`]: [P.SOCORRISTA],
   [`${S.NOTIFICADA}>${S.ABERTA}`]: [P.SOCORRISTA], // recusa: volta para reencaminhar
   [`${S.NOTIFICADA}>${S.CANCELADA}`]: [P.CENTRAL, P.ADMIN],
-  [`${S.ACEITA}>${S.EM_DESLOCAMENTO}`]: [P.SOCORRISTA],
+  // A equipe confirma o aceite, mas é a Central que comunica oficialmente ao
+  // cidadão que a viatura saiu. Assim, o painel da Central pode registrar o
+  // deslocamento e o app mobile recebe a atualização pelo histórico.
+  [`${S.ACEITA}>${S.EM_DESLOCAMENTO}`]: [P.SOCORRISTA, P.CENTRAL, P.ADMIN],
   [`${S.ACEITA}>${S.CANCELADA}`]: [P.CENTRAL, P.ADMIN],
   [`${S.EM_DESLOCAMENTO}>${S.FINALIZADA}`]: [P.SOCORRISTA],
   [`${S.EM_DESLOCAMENTO}>${S.CANCELADA}`]: [P.CENTRAL, P.ADMIN],
