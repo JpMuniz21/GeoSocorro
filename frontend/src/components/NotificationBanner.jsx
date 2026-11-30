@@ -1,7 +1,6 @@
-import React from 'react';
 
 // alerta topo em tons de azul pastel com botao de chamada em alto destaque
-export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
+export default function NotificationBanner({ chamado, onDespachar }) {
   if (!chamado) return null;
 
   return (
@@ -49,7 +48,7 @@ export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
               animation: 'pulseSoft 1.8s infinite ease-in-out',
             }}
           />
-          NOVO DESPACHO • AÇÃO PRIORITÁRIA
+          NOVO CHAMADO • DESPACHO PRIORITÁRIO
         </div>
 
         <h4 style={{ margin: '10px 0 4px 0', fontSize: '18px', fontWeight: '800', color: '#0c4a6e', letterSpacing: '-0.3px' }}>
@@ -64,7 +63,7 @@ export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
       {/* botoes com destaque maximo para o aceite de chamada */}
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
         <button
-          onClick={() => onAceitar(chamado.id)}
+          onClick={() => onDespachar(chamado.id, 1)}
           style={{
             background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
             color: '#ffffff',
@@ -79,11 +78,11 @@ export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
             textTransform: 'uppercase',
           }}
         >
-          Aceitar Chamado
+          Despachar Unidade 1
         </button>
 
         <button
-          onClick={() => onRecusar(chamado.id)}
+          onClick={() => onDespachar(chamado.id, 2)}
           style={{
             backgroundColor: '#ffffff',
             color: '#64748b',
@@ -96,7 +95,7 @@ export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
             boxShadow: '0 2px 4px rgba(0, 0, 0, 0.04)',
           }}
         >
-          Recusar
+          Despachar Unidade 2
         </button>
       </div>
     </div>

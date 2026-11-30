@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 // form e tabela de viaturas com paleta pastel azul claro
 export default function UnitsManagement({ unidades, onCadastrar }) {

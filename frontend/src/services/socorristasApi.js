@@ -1,152 +1,72 @@
-// servico de integracao de ocorrencias, historico e viaturas
-const API_BASE = 'http://localhost:3000';
+// Camada de integração do painel operacional com a API do GeoSocorro.
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-// dados mock iniciais de ocorrencias
-let mockOcorrencias = [
-  {
-    id: 101,
-    tipo: 'Acidente de Trânsito',
-    status: 'PENDENTE',
-    rua: 'Avenida Washington Soares',
-    numero: '1321',
-    bairro: 'Edson Queiroz',
-    cidade: 'Fortaleza',
-    estado: 'CE',
-    cep: '60811-905',
-  },
-  {
-    id: 102,
-    tipo: 'Emergência Clínica',
-    status: 'EM_DESLOCAMENTO',
-    rua: 'Rua Desembargador Leite Albuquerque',
-    numero: '500',
-    bairro: 'Aldeota',
-    cidade: 'Fortaleza',
-    estado: 'CE',
-    cep: '60150-150',
-  },
+// Enquanto o CRUD de unidades não é exposto pelo backend, estas são as duas
+// unidades já existentes no repositório em memória e aptas a receber despacho.
+const unidadesDisponiveis = [
+  { id: 1, nome: 'Unidade 1', tipo: 'SAMU', base: 'Base Norte', status: 'DISPONÍVEL' },
+  { id: 2, nome: 'Unidade 2', tipo: 'SAMU', base: 'Base Sul', status: 'DISPONÍVEL' },
 ];
 
-// historico em memoria com logs pre-carregados
-let mockHistorico = {
-  101: [
-    { acao: 'CHAMADO_CRIADO', descricao: 'triagem via viacep', timestamp: new Date(Date.now() - 3600000).toISOString() },
-    { acao: 'DESPACHO_SOLICITADO', descricao: 'alerta enviado para viatura', timestamp: new Date(Date.now() - 1800000).toISOString() },
-  ],
-  102: [
-    { acao: 'CHAMADO_CRIADO', descricao: 'triagem regulada pela central', timestamp: new Date(Date.now() - 7200000).toISOString() },
-    { acao: 'DESPACHO_SOLICITADO', descricao: 'alerta transmitido para equipe', timestamp: new Date(Date.now() - 3600000).toISOString() },
-    { acao: 'ACEITO', descricao: 'equipe aceitou o chamado', timestamp: new Date(Date.now() - 1800000).toISOString() },
-    { acao: 'EM_DESLOCAMENTO', descricao: 'equipe a caminho do local', timestamp: new Date(Date.now() - 900000).toISOString() },
-  ],
-};
+async function request(path, { token, ...options } = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
+    });
+  } catch {
+    throw new Error('Não foi possível conectar ao backend. Verifique se ele está em execução.');
+  }
 
-// viaturas cadastradas inicialmente
-let mockUnidades = [
-  { id: 1, nome: 'USA-03', tipo: 'Suporte Avançado', base: 'Aldeota', status: 'DISPONÍVEL' },
-  { id: 2, nome: 'USB-08', tipo: 'Suporte Básico', base: 'Sul', status: 'EM DESLOCAMENTO' },
-  { id: 3, nome: 'MOT-01', tipo: 'Motolância', base: 'Centro', status: 'DISPONÍVEL' },
-];
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.erro?.mensagem || 'Não foi possível concluir a operação.');
+  return data;
+}
 
 export const socorristasApi = {
-  // busca lista de ocorrencias
-  async getOcorrencias() {
-    try {
-      const res = await fetch(`${API_BASE}/ocorrencias`);
-      if (!res.ok) throw new Error('erro ao buscar ocorrencias');
-      const data = await res.json();
-      return data;
-    } catch {
-      return [...mockOcorrencias];
-    }
+  login({ email, senha }) {
+    return request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, senha }),
+    });
   },
 
-  // atualiza status e registra acao no historico
-  async atualizarStatus(id, novoStatus, justificativa = '') {
-    // descricoes padronizadas curtas por acao
-    const descricoes = {
-      ACEITO: 'despacho aceito pela viatura',
-      RECUSADA: justificativa || 'despacho recusado pela equipe',
-      EM_DESLOCAMENTO: 'equipe em deslocamento para o local',
-      FINALIZADA: 'atendimento concluído e finalizado',
-    };
-
-    const descricaoFinal = justificativa || descricoes[novoStatus] || `transição para ${novoStatus}`;
-    const novoLog = {
-      acao: novoStatus,
-      descricao: descricaoFinal,
-      timestamp: new Date().toISOString(),
-    };
-
-    // atualiza estado em memoria do historico
-    if (!mockHistorico[id]) {
-      mockHistorico[id] = [
-        { acao: 'CHAMADO_CRIADO', descricao: 'triagem registrada', timestamp: new Date(Date.now() - 1800000).toISOString() },
-      ];
-    }
-    mockHistorico[id].push(novoLog);
-
-    // atualiza estado em memoria das ocorrencias
-    mockOcorrencias = mockOcorrencias.map((item) =>
-      item.id === id ? { ...item, status: novoStatus } : item
-    );
-
-    // sincroniza com backend se disponivel
-    try {
-      const res = await fetch(`${API_BASE}/ocorrencias/${id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: novoStatus, justificativa: descricaoFinal, timestamp: novoLog.timestamp }),
-      });
-      return await res.json();
-    } catch {
-      return { success: true, id, status: novoStatus, log: novoLog };
-    }
+  async getOcorrencias(token) {
+    const data = await request('/ocorrencias', { token });
+    return data.ocorrencias || [];
   },
 
-  // consulta logs de historico da ocorrencia
-  async getHistorico(id) {
-    try {
-      const res = await fetch(`${API_BASE}/ocorrencias/${id}/historico`);
-      if (!res.ok) throw new Error('erro ao obter historico');
-      return await res.json();
-    } catch {
-      return mockHistorico[id] ? [...mockHistorico[id]] : [];
-    }
+  async despachar(id, unidadeId, token) {
+    return request(`/ocorrencias/${id}/notificar`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ unidadeId }),
+    });
   },
 
-  // lista unidades operacionais
+  async atualizarStatus(id, status, token) {
+    return request(`/ocorrencias/${id}/status`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify({ status }),
+    });
+  },
+
+  async getHistorico(id, token) {
+    const data = await request(`/ocorrencias/${id}/historico`, { token });
+    return (data.historico || []).map((item) => ({
+      acao: item.acao,
+      descricao: item.motivo || 'Atualização registrada pela operação.',
+      timestamp: item.em,
+    }));
+  },
+
   async getUnidades() {
-    try {
-      const res = await fetch(`${API_BASE}/unidades`);
-      if (!res.ok) throw new Error('erro ao obter unidades');
-      return await res.json();
-    } catch {
-      return [...mockUnidades];
-    }
-  },
-
-  // cadastra nova viatura
-  async cadastrarUnidade(dados) {
-    const novaUnidade = {
-      id: Date.now(),
-      status: 'DISPONÍVEL',
-      ...dados,
-    };
-    mockUnidades.unshift(novaUnidade);
-
-    try {
-      const res = await fetch(`${API_BASE}/unidades`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(dados),
-      });
-      if (res.ok) {
-        return await res.json();
-      }
-      return novaUnidade;
-    } catch {
-      return novaUnidade;
-    }
+    return unidadesDisponiveis;
   },
 };
