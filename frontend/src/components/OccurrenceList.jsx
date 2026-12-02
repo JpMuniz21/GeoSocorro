@@ -1,36 +1,42 @@
-import React from 'react';
 
 // mapeamento de badges em tons pastel
 const statusConfig = {
-  PENDENTE: {
+  aberta: {
     bg: '#fef3c7',
     color: '#92400e',
     border: '#fde68a',
     label: 'Pendente',
     dot: '#d97706',
   },
-  ACEITO: {
+  notificada: {
     bg: '#e0f2fe',
     color: '#0369a1',
     border: '#bae6fd',
-    label: 'Aceito',
+    label: 'Unidade notificada',
     dot: '#0284c7',
   },
-  EM_DESLOCAMENTO: {
+  aceita: {
     bg: '#e0e7ff',
     color: '#3730a3',
     border: '#c7d2fe',
-    label: 'Em Deslocamento',
+    label: 'Aceita pela equipe',
     dot: '#6366f1',
   },
-  FINALIZADA: {
+  em_deslocamento: {
+    bg: '#e0e7ff',
+    color: '#3730a3',
+    border: '#c7d2fe',
+    label: 'Em deslocamento',
+    dot: '#6366f1',
+  },
+  finalizada: {
     bg: '#ecfdf5',
     color: '#065f46',
     border: '#a7f3d0',
     label: 'Finalizada',
     dot: '#10b981',
   },
-  RECUSADA: {
+  cancelada: {
     bg: '#fef2f2',
     color: '#991b1b',
     border: '#fecaca',
@@ -40,7 +46,8 @@ const statusConfig = {
 };
 
 // lista chamados operacionais com botao de chamada em destaque
-export default function OccurrenceList({ ocorrencias, onAtualizarStatus, onVerHistorico, onEditar }) {
+export default function OccurrenceList({ ocorrencias, unidades, onAtualizarStatus, onVerHistorico, onIniciarAnalise, onDespachar }) {
+  const disponiveis = unidades.filter((unidade) => unidade.status === 'disponivel');
   return (
     <div
       style={{
@@ -104,8 +111,6 @@ export default function OccurrenceList({ ocorrencias, onAtualizarStatus, onVerHi
               label: item.status,
               dot: '#94a3b8',
             };
-
-            const foiRecusada = item.status === 'RECUSADA';
 
             return (
               <div
@@ -171,9 +176,16 @@ export default function OccurrenceList({ ocorrencias, onAtualizarStatus, onVerHi
 
                 {/* acoes de transicao, historico e edicao com alto destaque */}
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  {item.status === 'ACEITO' && (
+                  {item.status === 'aberta' && (
+                    <>
+                      <button onClick={() => onIniciarAnalise(item.id)} style={styles.secondaryDispatchButton}>Iniciar análise</button>
+                      {disponiveis.map((unidade, index) => <button key={unidade.id} onClick={() => onDespachar(item.id, unidade.id)} style={index === 0 ? styles.dispatchButton : styles.secondaryDispatchButton}>Despachar {unidade.nome}</button>)}
+                    </>
+                  )}
+
+                  {item.status === 'aceita' && (
                     <button
-                      onClick={() => onAtualizarStatus(item.id, 'EM_DESLOCAMENTO')}
+                      onClick={() => onAtualizarStatus(item.id, 'em_deslocamento')}
                       style={{
                         backgroundColor: '#0284c7',
                         color: '#ffffff',
@@ -190,9 +202,9 @@ export default function OccurrenceList({ ocorrencias, onAtualizarStatus, onVerHi
                     </button>
                   )}
 
-                  {item.status === 'EM_DESLOCAMENTO' && (
+                  {item.status === 'em_deslocamento' && (
                     <button
-                      onClick={() => onAtualizarStatus(item.id, 'FINALIZADA')}
+                      onClick={() => onAtualizarStatus(item.id, 'finalizada')}
                       style={{
                         backgroundColor: '#059669',
                         color: '#ffffff',
@@ -206,45 +218,6 @@ export default function OccurrenceList({ ocorrencias, onAtualizarStatus, onVerHi
                       }}
                     >
                       Finalizar Atendimento
-                    </button>
-                  )}
-
-                  {/* botao de chamada em alto destaque quando recusada */}
-                  {foiRecusada ? (
-                    <button
-                      onClick={() => onEditar(item)}
-                      title="Editar status ou reverter recusa acidental"
-                      style={{
-                        background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                        color: '#ffffff',
-                        border: '1px solid rgba(255, 255, 255, 0.3)',
-                        padding: '8px 16px',
-                        borderRadius: '8px',
-                        fontSize: '13px',
-                        fontWeight: '700',
-                        cursor: 'pointer',
-                        boxShadow: '0 4px 12px rgba(2, 132, 199, 0.35)',
-                        letterSpacing: '0.2px',
-                      }}
-                    >
-                      Editar Chamado
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => onEditar(item)}
-                      title="Editar ocorrência"
-                      style={{
-                        backgroundColor: '#f0f7ff',
-                        border: '1px solid #bae6fd',
-                        color: '#0369a1',
-                        padding: '7px 12px',
-                        borderRadius: '8px',
-                        fontSize: '12px',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Editar
                     </button>
                   )}
 
@@ -272,3 +245,8 @@ export default function OccurrenceList({ ocorrencias, onAtualizarStatus, onVerHi
     </div>
   );
 }
+
+const styles = {
+  dispatchButton: { backgroundColor: '#0284c7', color: '#ffffff', border: 'none', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' },
+  secondaryDispatchButton: { backgroundColor: '#ffffff', color: '#0369a1', border: '1px solid #bae6fd', padding: '8px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' },
+};

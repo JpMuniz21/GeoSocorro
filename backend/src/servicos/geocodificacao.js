@@ -1,16 +1,19 @@
 const { chamarExterno } = require('./chamarExterno');
+const { AppError } = require('../erros');
 
 const aguardar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function buscarPorCep(cep) {
   const cepLimpo = cep.replace(/\D/g, '');
   if (cepLimpo.length !== 8) {
-    throw { status: 400, mensagem: 'CEP inválido. Deve conter exatamente 8 dígitos.' };
+    throw new AppError(400, 'CEP_INVALIDO', 'CEP inválido. Deve conter exatamente 8 dígitos.');
   }
 
-  const dadosCep = await chamarExterno(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+  const { corpo: dadosCep } = await chamarExterno(`https://viacep.com.br/ws/${cepLimpo}/json/`, {
+    nome: 'ViaCEP',
+  });
   if (dadosCep.erro) {
-    throw { status: 404, mensagem: 'CEP não encontrado na base de dados.' };
+    throw new AppError(404, 'CEP_NAO_ENCONTRADO', 'CEP não encontrado na base de dados.');
   }
 
   const queryEndereco = `${dadosCep.logradouro}, ${dadosCep.bairro}, ${dadosCep.localidade} - ${dadosCep.uf}, Brasil`;
@@ -18,7 +21,8 @@ async function buscarPorCep(cep) {
 
   await aguardar(1000);
 
-  const resultadoGeo = await chamarExterno(urlNominatim, {
+  const { corpo: resultadoGeo } = await chamarExterno(urlNominatim, {
+    nome: 'Nominatim',
     headers: { 'User-Agent': 'geoSocorro-App/1.0' }
   });
 

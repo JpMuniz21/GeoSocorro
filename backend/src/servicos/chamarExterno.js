@@ -31,14 +31,14 @@ class CircuitBreaker {
 
 // Retorna o JSON da resposta. Erros: 504 (timeout), 502 (falha/5xx/JSON inválido),
 // 503 (circuito aberto). Respostas 4xx do provedor NÃO contam como falha do serviço.
-async function chamarExterno(url, { breaker, timeoutMs = 4000, fetchImpl = fetch, nome = "serviço externo" } = {}) {
+async function chamarExterno(url, { breaker, timeoutMs = 4000, fetchImpl = fetch, nome = "serviço externo", headers } = {}) {
   if (breaker && !breaker.permite()) {
     throw new AppError(503, "EXTERNO_CIRCUITO_ABERTO", `${nome} temporariamente indisponível`);
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const resposta = await fetchImpl(url, { signal: controller.signal });
+    const resposta = await fetchImpl(url, { signal: controller.signal, headers });
     if (resposta.status >= 500) throw new Error(`HTTP ${resposta.status}`);
     const corpo = await resposta.json();
     breaker?.sucesso();

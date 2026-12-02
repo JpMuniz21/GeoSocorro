@@ -1,8 +1,8 @@
-import React from 'react';
 
 // alerta topo em tons de azul pastel com botao de chamada em alto destaque
-export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
+export default function NotificationBanner({ chamado, unidades, onIniciarAnalise, onDespachar }) {
   if (!chamado) return null;
+  const disponiveis = unidades.filter((unidade) => unidade.status === 'disponivel');
 
   return (
     <div
@@ -49,7 +49,7 @@ export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
               animation: 'pulseSoft 1.8s infinite ease-in-out',
             }}
           />
-          NOVO DESPACHO • AÇÃO PRIORITÁRIA
+          NOVO CHAMADO • DESPACHO PRIORITÁRIO
         </div>
 
         <h4 style={{ margin: '10px 0 4px 0', fontSize: '18px', fontWeight: '800', color: '#0c4a6e', letterSpacing: '-0.3px' }}>
@@ -63,42 +63,17 @@ export default function NotificationBanner({ chamado, onAceitar, onRecusar }) {
 
       {/* botoes com destaque maximo para o aceite de chamada */}
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <button
-          onClick={() => onAceitar(chamado.id)}
-          style={{
-            background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-            color: '#ffffff',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            padding: '11px 24px',
-            borderRadius: '10px',
-            fontWeight: '700',
-            fontSize: '14px',
-            letterSpacing: '0.3px',
-            cursor: 'pointer',
-            boxShadow: '0 6px 16px rgba(2, 132, 199, 0.4), 0 2px 4px rgba(2, 132, 199, 0.25)',
-            textTransform: 'uppercase',
-          }}
-        >
-          Aceitar Chamado
-        </button>
-
-        <button
-          onClick={() => onRecusar(chamado.id)}
-          style={{
-            backgroundColor: '#ffffff',
-            color: '#64748b',
-            border: '1px solid #cbd5e1',
-            padding: '11px 18px',
-            borderRadius: '10px',
-            fontWeight: '600',
-            fontSize: '13px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.04)',
-          }}
-        >
-          Recusar
-        </button>
+        <button onClick={() => onIniciarAnalise(chamado.id)} style={analysisButton}>Iniciar análise</button>
+        {disponiveis.length ? disponiveis.map((unidade, index) => (
+          <button key={unidade.id} onClick={() => onDespachar(chamado.id, unidade.id)} style={index === 0 ? primaryButton : secondaryButton}>
+            Despachar {unidade.nome}
+          </button>
+        )) : <span style={{ color: '#b91c1c', fontWeight: 700, fontSize: 13 }}>Nenhuma unidade disponível</span>}
       </div>
     </div>
   );
 }
+
+const primaryButton = { background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: '#ffffff', border: '1px solid rgba(255, 255, 255, 0.3)', padding: '11px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer', boxShadow: '0 6px 16px rgba(2, 132, 199, 0.4), 0 2px 4px rgba(2, 132, 199, 0.25)' };
+const secondaryButton = { backgroundColor: '#ffffff', color: '#0369a1', border: '1px solid #bae6fd', padding: '11px 18px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };
+const analysisButton = { backgroundColor: '#ffffff', color: '#475569', border: '1px solid #cbd5e1', padding: '11px 16px', borderRadius: '10px', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };

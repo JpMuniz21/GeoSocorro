@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useState, useEffect } from 'react';
 
 // modal para editar status da ocorrencia ou reverter recusa acidental
 export default function EditOccurrenceModal({ ocorrencia, onSalvar, onClose }) {

@@ -1,18 +1,25 @@
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000';
+import { Platform } from 'react-native';
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const fallbackAddress = {
-  cep: '01310-100',
-  rua: 'Avenida Paulista',
-  bairro: 'Bela Vista',
-  cidade: 'São Paulo',
-  estado: 'SP',
-};
+// No Android Emulator, 10.0.2.2 aponta para o computador que executa a API.
+// Para um celular físico, use EXPO_PUBLIC_API_URL com o IP local do computador.
+const API_URL = process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000');
 
 function formatCep(value) {
   const digits = value.replace(/\D/g, '').slice(0, 8);
   return digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+}
+
+async function request(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, options);
+  } catch {
+    throw new Error('Não foi possível conectar à API. Verifique se o backend está em execução.');
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.erro?.mensagem || 'Não foi possível concluir a solicitação.');
+  return data;
 }
 
 export const geoSocorroApi = {
@@ -22,45 +29,53 @@ export const geoSocorroApi = {
     const digits = cep.replace(/\D/g, '');
     if (digits.length !== 8) throw new Error('Digite um CEP válido com 8 dígitos.');
 
-    try {
-      const response = await fetch(`${API_URL}/cep/${digits}`);
-      if (!response.ok) throw new Error('Não foi possível consultar o endereço.');
-      const data = await response.json();
-      return {
-        cep: formatCep(data.cep || digits),
-        rua: data.rua || data.logradouro || '',
-        bairro: data.bairro || '',
-        cidade: data.cidade || data.localidade || '',
-        estado: data.estado || data.uf || '',
-      };
-    } catch {
-      // Mantém o fluxo demonstrável enquanto a rota da Pessoa 1 ainda não foi integrada.
-      await wait(450);
-      if (digits === '99999999') throw new Error('CEP não encontrado. Verifique o número informado.');
-      return { ...fallbackAddress, cep: formatCep(digits) };
-    }
+    const data = await request(`/cep/${digits}`);
+    return {
+      cep: formatCep(data.cep || digits),
+      rua: data.rua || data.logradouro || '',
+      bairro: data.bairro || '',
+      cidade: data.cidade || data.localidade || '',
+      estado: data.estado || data.uf || '',
+      latitude: data.lat ?? null,
+      longitude: data.lng ?? null,
+    };
   },
 
-  async createOccurrence(payload) {
-    try {
-      const response = await fetch(`${API_URL}/ocorrencias`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error('Não foi possível registrar o chamado.');
-      return await response.json();
-    } catch {
-      // Fallback apenas para apresentação: deve ser removido quando a rota existir no backend.
-      await wait(650);
-      return {
-        ocorrencia: {
-          id: `SIM-${String(Date.now()).slice(-5)}`,
-          status: 'PENDENTE',
-          criadaEm: new Date().toISOString(),
-        },
-        simulada: true,
-      };
-    }
+  async register({ nome, email, senha }) {
+    return request('/auth/cadastro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, email, senha }),
+    });
+  },
+
+  async login({ email, senha }) {
+    return request('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, senha }),
+    });
+  },
+
+  async createOccurrence(payload, token) {
+    return request('/ocorrencias', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getOccurrence(id, token) {
+    const data = await request(`/ocorrencias/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.ocorrencia;
+  },
+
+  async getHistory(id, token) {
+    const data = await request(`/ocorrencias/${id}/historico`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data.historico || [];
   },
 };

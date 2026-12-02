@@ -20,19 +20,22 @@ const initialRequest = {
 export function RequestProvider({ children }) {
   const [request, setRequest] = useState(initialRequest);
   const [protocol, setProtocol] = useState(null);
+  const [session, setSession] = useState(null);
 
   const value = useMemo(
     () => ({
       request,
       protocol,
+      session,
       updateRequest: (changes) => setRequest((current) => ({ ...current, ...changes })),
       setProtocol,
+      setSession,
       resetRequest: () => {
         setRequest(initialRequest);
         setProtocol(null);
       },
     }),
-    [request, protocol]
+    [request, protocol, session]
   );
 
   return <RequestContext.Provider value={value}>{children}</RequestContext.Provider>;

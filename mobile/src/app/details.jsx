@@ -11,7 +11,7 @@ function DetailRow({ label, value, onPress }) {
 }
 
 export default function DetailsScreen() {
-  const { request, updateRequest, setProtocol } = useRequest();
+  const { request, session, updateRequest, setProtocol } = useRequest();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
@@ -19,11 +19,17 @@ export default function DetailsScreen() {
     setError('');
     setSending(true);
     try {
+      if (!session?.token) throw new Error('Faça login para enviar o chamado.');
       const result = await geoSocorroApi.createOccurrence({
-        ...request,
-        origem: 'MOBILE_USUARIO',
-        status: 'PENDENTE',
-      });
+        tipo: request.tipo.replaceAll('_', ' '),
+        cep: request.cep,
+        rua: request.rua,
+        numero: request.numero,
+        bairro: request.bairro,
+        cidade: request.cidade,
+        estado: request.estado,
+        descricao: request.descricao,
+      }, session.token);
       setProtocol(result.ocorrencia);
       router.replace('/tracking');
     } catch (err) {

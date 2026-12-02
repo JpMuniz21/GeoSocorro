@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 // badges de acao em tons pastel para o historico
 const badgePorAcao = {

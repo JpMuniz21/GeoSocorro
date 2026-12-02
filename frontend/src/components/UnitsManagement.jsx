@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+
+const statusLabels = {
+  disponivel: 'Disponível',
+  em_deslocamento: 'Em deslocamento',
+  indisponivel: 'Indisponível',
+};
 
 // form e tabela de viaturas com paleta pastel azul claro
-export default function UnitsManagement({ unidades, onCadastrar }) {
+export default function UnitsManagement({ unidades, onCadastrar, onAtualizar, onRemover }) {
   const [nome, setNome] = useState('');
   const [tipo, setTipo] = useState('Suporte Básico');
   const [base, setBase] = useState('');
@@ -16,7 +22,7 @@ export default function UnitsManagement({ unidades, onCadastrar }) {
       nome: nome.trim(),
       tipo,
       base: base.trim(),
-      status: 'DISPONÍVEL',
+      status: 'disponivel',
     });
 
     setNome('');
@@ -157,18 +163,19 @@ export default function UnitsManagement({ unidades, onCadastrar }) {
               <th style={{ padding: '10px 12px' }}>Tipo</th>
               <th style={{ padding: '10px 12px' }}>Base</th>
               <th style={{ padding: '10px 12px' }}>Status</th>
+              <th style={{ padding: '10px 12px' }}>Ações</th>
             </tr>
           </thead>
           <tbody>
             {unidades.length === 0 ? (
               <tr>
-                <td colSpan="4" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>
+                <td colSpan="5" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>
                   Nenhuma viatura registrada no sistema.
                 </td>
               </tr>
             ) : (
               unidades.map((u) => {
-                const isDisponivel = u.status === 'DISPONÍVEL';
+                const isDisponivel = u.status === 'disponivel';
                 return (
                   <tr key={u.id || u.nome} style={{ borderBottom: '1px solid #f0f7ff' }}>
                     <td style={{ padding: '12px', fontWeight: '700', color: '#0f172a' }}>{u.nome}</td>
@@ -198,8 +205,14 @@ export default function UnitsManagement({ unidades, onCadastrar }) {
                             display: 'inline-block',
                           }}
                         />
-                        {u.status}
+                        {statusLabels[u.status] || u.status}
                       </span>
+                    </td>
+                    <td style={{ padding: '12px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button onClick={() => onAtualizar(u.id, { status: u.status === 'disponivel' ? 'indisponivel' : 'disponivel' })} style={buttonSecondary}>
+                        {u.status === 'disponivel' ? 'Indisponível' : 'Disponível'}
+                      </button>
+                      <button onClick={() => onRemover(u.id)} style={buttonDanger}>Remover</button>
                     </td>
                   </tr>
                 );
@@ -211,3 +224,6 @@ export default function UnitsManagement({ unidades, onCadastrar }) {
     </div>
   );
 }
+
+const buttonSecondary = { border: '1px solid #bae6fd', background: '#f0f7ff', color: '#0369a1', borderRadius: 7, fontSize: 11, fontWeight: 700, padding: '6px 8px', cursor: 'pointer' };
+const buttonDanger = { border: '1px solid #fecaca', background: '#fff1f2', color: '#b91c1c', borderRadius: 7, fontSize: 11, fontWeight: 700, padding: '6px 8px', cursor: 'pointer' };

@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import NotificationBanner from './components/NotificationBanner';
 import OccurrenceList from './components/OccurrenceList';
 import UnitsManagement from './components/UnitsManagement';
 import ActionHistoryModal from './components/ActionHistoryModal';
-import EditOccurrenceModal from './components/EditOccurrenceModal';
 import { socorristasApi } from './services/socorristasApi';
 
 // painel operacional principal do frontend 4
@@ -14,97 +13,135 @@ export default function App() {
   const [chamadoPendente, setChamadoPendente] = useState(null);
   const [itemHistorico, setItemHistorico] = useState(null);
   const [logsHistorico, setLogsHistorico] = useState([]);
-  const [itemEdicao, setItemEdicao] = useState(null);
+  const [session, setSession] = useState(null);
+  const [email, setEmail] = useState('central@geosocorro.local');
+  const [senha, setSenha] = useState('central123');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   // carrega dados iniciais de ocorrencias e unidades
   useEffect(() => {
-    carregarInicial();
-  }, []);
+    if (!session?.token) return undefined;
+    carregarInicial(session.token);
+    const intervalo = setInterval(() => carregarInicial(session.token), 5000);
+    return () => clearInterval(intervalo);
+  }, [session]);
 
-  const carregarInicial = async () => {
-    const occ = await socorristasApi.getOcorrencias();
-    setOcorrencias(occ);
-
-    // captura chamado pendente para alerta no banner
-    const pendente = occ.find((o) => o.status === 'PENDENTE');
-    if (pendente) {
-      setChamadoPendente(pendente);
+  async function carregarInicial(token) {
+    try {
+      const [occ, und] = await Promise.all([socorristasApi.getOcorrencias(token), socorristasApi.getUnidades(token)]);
+      setOcorrencias(occ);
+      setChamadoPendente(occ.find((o) => o.status === 'aberta') || null);
+      setUnidades(und);
+      setError('');
+    } catch (err) {
+      setError(err.message || 'Não foi possível atualizar o painel.');
     }
+  }
 
-    const und = await socorristasApi.getUnidades();
-    setUnidades(und);
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const nextSession = await socorristasApi.login({ email, senha });
+      if (!['central', 'administrador'].includes(nextSession.usuario.perfil)) throw new Error('Use uma conta da Central para acessar este painel.');
+      setSession(nextSession);
+    } catch (err) {
+      setError(err.message || 'Não foi possível fazer login.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // aceita o chamado imediatamente no estado local
-  const handleAceitar = (id) => {
-    setChamadoPendente(null);
-    setOcorrencias((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: 'ACEITO' } : item))
-    );
-    socorristasApi.atualizarStatus(id, 'ACEITO', 'despacho aceito pela viatura');
+  const handleDespachar = async (id, unidadeId) => {
+    try {
+      await socorristasApi.despachar(id, unidadeId, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível despachar a unidade.');
+    }
   };
 
-  // recusa o chamado imediatamente no estado local
-  const handleRecusar = (id) => {
-    setChamadoPendente(null);
-    setOcorrencias((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: 'RECUSADA' } : item))
-    );
-    socorristasApi.atualizarStatus(id, 'RECUSADA', 'equipe indisponível');
+  const handleIniciarAnalise = async (id) => {
+    try {
+      await socorristasApi.iniciarAnalise(id, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível iniciar a análise.');
+    }
   };
 
   // transicao em tempo real de status da ocorrencia sem recarregar tela
-  const handleAtualizarStatus = (id, status) => {
-    setOcorrencias((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status } : item))
-    );
-    socorristasApi.atualizarStatus(id, status);
+  const handleAtualizarStatus = async (id, status) => {
+    try {
+      await socorristasApi.atualizarStatus(id, status, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível atualizar o status.');
+    }
   };
 
   // abre modal de historico com logs sincronizados
   const handleVerHistorico = async (ocorrencia) => {
     setItemHistorico(ocorrencia);
-    const logs = await socorristasApi.getHistorico(ocorrencia.id);
-    setLogsHistorico(logs);
-  };
-
-  // abre modal para editar chamada ou reverter recusa acidental
-  const handleAbrirEdicao = (ocorrencia) => {
-    setItemEdicao(ocorrencia);
-  };
-
-  // salva a edicao do status da ocorrencia
-  const handleSalvarEdicao = (id, novoStatus, justificativa) => {
-    setOcorrencias((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: novoStatus } : item))
-    );
-
-    // se o status voltou para pendente, recoloca no banner de alerta
-    if (novoStatus === 'PENDENTE') {
-      const atual = ocorrencias.find((o) => o.id === id);
-      setChamadoPendente(atual ? { ...atual, status: 'PENDENTE' } : { id, status: 'PENDENTE' });
-    } else if (chamadoPendente && chamadoPendente.id === id) {
-      setChamadoPendente(null);
+    try {
+      const logs = await socorristasApi.getHistorico(ocorrencia.id, session.token);
+      setLogsHistorico(logs);
+    } catch (err) {
+      setError(err.message || 'Não foi possível carregar o histórico.');
     }
-
-    // registra no historico e no servico
-    socorristasApi.atualizarStatus(id, novoStatus, justificativa);
-    setItemEdicao(null);
   };
 
   // cadastra viatura diretamente na tabela da aba
   const handleCadastrarUnidade = async (dados) => {
-    const nova = await socorristasApi.cadastrarUnidade(dados);
-    setUnidades((prev) => {
-      if (prev.some((u) => u.id === nova.id)) return prev;
-      return [nova, ...prev];
-    });
+    try {
+      await socorristasApi.cadastrarUnidade(dados, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível cadastrar a unidade.');
+    }
+  };
+
+  const handleAtualizarUnidade = async (id, dados) => {
+    try {
+      await socorristasApi.atualizarUnidade(id, dados, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível atualizar a unidade.');
+    }
+  };
+
+  const handleRemoverUnidade = async (id) => {
+    try {
+      await socorristasApi.removerUnidade(id, session.token);
+      await carregarInicial(session.token);
+    } catch (err) {
+      setError(err.message || 'Não foi possível remover a unidade.');
+    }
   };
 
   // metricas operacionais rapidas para o topo
-  const totalAtivas = ocorrencias.filter((o) => o.status !== 'FINALIZADA' && o.status !== 'RECUSADA').length;
-  const emDeslocamento = ocorrencias.filter((o) => o.status === 'EM_DESLOCAMENTO').length;
+  const totalAtivas = ocorrencias.filter((o) => !['finalizada', 'cancelada'].includes(o.status)).length;
+  const emDeslocamento = ocorrencias.filter((o) => o.status === 'em_deslocamento').length;
   const totalUnidades = unidades.length;
+
+  if (!session) {
+    return (
+      <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f0f7ff', padding: 20 }}>
+        <form onSubmit={handleLogin} style={{ width: '100%', maxWidth: 390, background: '#fff', padding: 28, borderRadius: 16, border: '1px solid #dbeafe', boxShadow: '0 8px 30px rgba(2,132,199,.12)' }}>
+          <p style={{ color: '#0369a1', fontWeight: 800, margin: 0 }}>GEO SOCORRO</p>
+          <h1 style={{ color: '#0c4a6e', margin: '8px 0' }}>Acesso da Central</h1>
+          <p style={{ color: '#64748b', fontSize: 14 }}>Entre para monitorar e despachar as ocorrências recebidas.</p>
+          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" aria-label="E-mail" style={loginInput} />
+          <input value={senha} onChange={(e) => setSenha(e.target.value)} type="password" aria-label="Senha" style={loginInput} />
+          {error ? <p style={{ color: '#b91c1c', fontSize: 13 }}>{error}</p> : null}
+          <button disabled={loading} style={loginButton}>{loading ? 'Entrando...' : 'Entrar na Central'}</button>
+          <p style={{ color: '#64748b', fontSize: 11, textAlign: 'center', marginTop: 16 }}>Conta de demonstração preenchida: central@geosocorro.local</p>
+        </form>
+      </main>
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f0f7ff', padding: '24px 16px', boxSizing: 'border-box' }}>
@@ -253,22 +290,27 @@ export default function App() {
         {/* banner de despacho prioritario */}
         <NotificationBanner
           chamado={chamadoPendente}
-          onAceitar={handleAceitar}
-          onRecusar={handleRecusar}
+          unidades={unidades}
+          onIniciarAnalise={handleIniciarAnalise}
+          onDespachar={handleDespachar}
         />
 
         {/* conteudo principal por aba selecionada */}
         {tab === 'ocorrencias' ? (
           <OccurrenceList
             ocorrencias={ocorrencias}
+            unidades={unidades}
             onAtualizarStatus={handleAtualizarStatus}
             onVerHistorico={handleVerHistorico}
-            onEditar={handleAbrirEdicao}
+            onIniciarAnalise={handleIniciarAnalise}
+            onDespachar={handleDespachar}
           />
         ) : (
           <UnitsManagement
             unidades={unidades}
             onCadastrar={handleCadastrarUnidade}
+            onAtualizar={handleAtualizarUnidade}
+            onRemover={handleRemoverUnidade}
           />
         )}
 
@@ -279,13 +321,11 @@ export default function App() {
           onClose={() => setItemHistorico(null)}
         />
 
-        {/* modal para editar ou reverter chamada recusada sem querer */}
-        <EditOccurrenceModal
-          ocorrencia={itemEdicao}
-          onSalvar={handleSalvarEdicao}
-          onClose={() => setItemEdicao(null)}
-        />
+        {error ? <p style={{ color: '#b91c1c', marginTop: 14, fontWeight: 600 }}>{error}</p> : null}
       </div>
     </div>
   );
 }
+
+const loginInput = { width: '100%', boxSizing: 'border-box', minHeight: 48, borderRadius: 10, border: '1px solid #cbd5e1', padding: '0 12px', marginTop: 12, fontSize: 14 };
+const loginButton = { width: '100%', minHeight: 48, border: 'none', borderRadius: 10, background: '#0284c7', color: '#fff', fontWeight: 800, marginTop: 16, cursor: 'pointer' };
