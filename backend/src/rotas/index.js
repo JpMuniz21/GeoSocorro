@@ -123,8 +123,11 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
 
   // Consulta pública: o aplicativo preenche o endereço antes do login/abertura
   // da ocorrência. A rota precisa ficar antes do middleware de autenticação.
+  // Limite por IP para não esgotar ViaCEP/Nominatim.
+  const limitadorCep = criarLimitador(30, "Muitas consultas de CEP. Aguarde um minuto.");
   r.get(
     "/cep/:cep",
+    limitadorCep,
     rota(async (req, res) => {
       res.json(await buscarPorCep(req.params.cep));
     })
@@ -260,6 +263,5 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
   );
   return r;
 }
-
 
 module.exports = { criarRotas };
