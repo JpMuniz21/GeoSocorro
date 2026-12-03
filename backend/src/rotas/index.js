@@ -7,7 +7,7 @@ const config = require("../config");
 const { autenticar, autorizar } = require("../middlewares/geral");
 const { naoAutenticado, conflito, naoEncontrado } = require("../erros");
 const { PERFIS, STATUS } = require("../constantes");
-const { buscarPorCep } = require('../servicos/geocodificacao');
+const { buscarPorCep, buscarPorCoordenadas } = require('../servicos/geocodificacao');
 
 const loginSchema = z.object({ email: z.string().email(), senha: z.string().min(1) });
 const respostaSchema = z.object({ aceite: z.boolean(), motivo: z.string().max(300).optional() });
@@ -35,6 +35,9 @@ const campos = {
   cidade: texto(2, 80),
   estado: z.string().trim().toUpperCase().pipe(z.enum(UFS)),
   descricao: texto(0, 500).optional(),
+  // Coordenadas do GPS do aparelho (opcionais; o endereço continua obrigatório).
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
 };
 const unidadeSchema = z
   .object({
@@ -49,6 +52,11 @@ const ocorrenciaUsuarioSchema = z.object(campos).strict();
 const ocorrenciaCentralSchema = z
   .object({ ...campos, unidadesCandidatas: z.array(z.number().int().positive()).max(20).optional() })
   .strict();
+
+const coordenadasSchema = z.object({
+  lat: z.string().min(1).pipe(z.coerce.number().min(-90).max(90)),
+  lng: z.string().min(1).pipe(z.coerce.number().min(-180).max(180)),
+});
 
 const cadastroSchema = z
   .object({
@@ -130,6 +138,16 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
     limitadorCep,
     rota(async (req, res) => {
       res.json(await buscarPorCep(req.params.cep));
+    })
+  );
+
+  // Geocodificação reversa (GPS -> endereço). Pública, como /cep, pelo mesmo motivo.
+  r.get(
+    "/geocodificar/reversa",
+    limitadorCep,
+    rota(async (req, res) => {
+      const { lat, lng } = coordenadasSchema.parse(req.query);
+      res.json(await buscarPorCoordenadas(lat, lng));
     })
   );
 

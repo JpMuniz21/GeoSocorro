@@ -1,7 +1,5 @@
 import { Platform } from 'react-native';
 
-// No Android Emulator, 10.0.2.2 aponta para o computador que executa a API.
-// Para um celular físico, use EXPO_PUBLIC_API_URL com o IP local do computador.
 const API_URL = process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000');
 
 function formatCep(value) {
@@ -38,6 +36,21 @@ export const geoSocorroApi = {
       estado: data.estado || data.uf || '',
       latitude: data.lat ?? null,
       longitude: data.lng ?? null,
+    };
+  },
+
+  // GPS -> endereço. Mesmo formato do lookupCep, mais o número quando o mapa souber.
+  async reverseGeocode(latitude, longitude) {
+    const data = await request(`/geocodificar/reversa?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
+    return {
+      cep: data.cep ? formatCep(data.cep) : '',
+      rua: data.logradouro || '',
+      numero: data.numero || '',
+      bairro: data.bairro || '',
+      cidade: data.cidade || '',
+      estado: data.uf || '',
+      latitude: data.lat ?? latitude,
+      longitude: data.lng ?? longitude,
     };
   },
 
