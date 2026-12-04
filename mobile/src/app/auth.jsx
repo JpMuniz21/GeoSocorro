@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Marca from '../components/Marca';
@@ -8,10 +8,12 @@ import { geoSocorroApi } from '../services/geoSocorroApi';
 
 export default function AuthScreen() {
   const { setSession } = useRequest();
+  // /auth?perfil=socorrista abre o acesso da equipe (com a conta de demonstração da equipe).
+  const equipe = useLocalSearchParams().perfil === 'socorrista';
   const [mode, setMode] = useState('login');
   const [nome, setNome] = useState('');
-  const [email, setEmail] = useState('usuario@geosocorro.local');
-  const [senha, setSenha] = useState('usuario123');
+  const [email, setEmail] = useState(equipe ? 'socorrista3@geosocorro.local' : 'usuario@geosocorro.local');
+  const [senha, setSenha] = useState(equipe ? 'socorro123' : 'usuario123');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -21,9 +23,13 @@ export default function AuthScreen() {
     try {
       if (mode === 'register') await geoSocorroApi.register({ nome, email, senha });
       const session = await geoSocorroApi.login({ email, senha });
-      if (session.usuario.perfil !== 'usuario') throw new Error('Use uma conta de usuário para solicitar ajuda.');
+      const { perfil } = session.usuario;
+      if (perfil !== 'usuario' && perfil !== 'socorrista') {
+        throw new Error('Este app é para quem pede ajuda e para as equipes de socorro. A Central usa o painel web.');
+      }
       setSession(session);
-      router.replace('/location');
+      // Socorrista vai para os chamados da unidade; cidadão segue o fluxo de pedir ajuda.
+      router.replace(perfil === 'socorrista' ? '/socorrista' : '/location');
     } catch (err) {
       setError(err.message || 'Não foi possível acessar sua conta.');
     } finally {
@@ -35,15 +41,16 @@ export default function AuthScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.content}>
         <View style={styles.symbol}><Marca variante="icone" altura={32} /></View>
-        <Text style={styles.title}>{mode === 'login' ? 'Acesse sua conta' : 'Crie sua conta'}</Text>
-        <Text style={styles.subtitle}>Use sua conta para registrar e acompanhar chamados.</Text>
+        <Text style={styles.title}>{equipe ? 'Acesso da equipe' : mode === 'login' ? 'Acesse sua conta' : 'Crie sua conta'}</Text>
+        <Text style={styles.subtitle}>{equipe ? 'Entre com a conta da sua unidade para receber e atender chamados.' : 'Use sua conta para registrar e acompanhar chamados.'}</Text>
         {mode === 'register' ? <TextInput value={nome} onChangeText={setNome} placeholder="Nome completo" placeholderTextColor="#8793A5" style={styles.input} /> : null}
         <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="E-mail" placeholderTextColor="#8793A5" style={styles.input} />
         <TextInput value={senha} onChangeText={setSenha} secureTextEntry placeholder="Senha" placeholderTextColor="#8793A5" style={styles.input} />
         {error ? <Text style={styles.error}>{error}</Text> : null}
-        <Pressable onPress={submit} disabled={loading} style={[styles.button, loading && styles.disabled]}>{loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{mode === 'login' ? 'Entrar e solicitar ajuda' : 'Cadastrar e continuar'}</Text>}</Pressable>
-        <Pressable onPress={() => { setError(''); setMode(mode === 'login' ? 'register' : 'login'); }}><Text style={styles.link}>{mode === 'login' ? 'Ainda não tenho conta' : 'Já tenho uma conta'}</Text></Pressable>
-        {mode === 'login' ? <Text style={styles.demo}>Conta de demonstração preenchida: usuario@geosocorro.local</Text> : null}
+        <Pressable onPress={submit} disabled={loading} style={[styles.button, loading && styles.disabled]}>{loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{equipe ? 'Entrar como equipe' : mode === 'login' ? 'Entrar e solicitar ajuda' : 'Cadastrar e continuar'}</Text>}</Pressable>
+        {/* Equipe não se cadastra pelo app: as contas são criadas pela Central. */}
+        {equipe ? null : <Pressable onPress={() => { setError(''); setMode(mode === 'login' ? 'register' : 'login'); }}><Text style={styles.link}>{mode === 'login' ? 'Ainda não tenho conta' : 'Já tenho uma conta'}</Text></Pressable>}
+        {mode === 'login' ? <Text style={styles.demo}>Conta de demonstração preenchida: {equipe ? 'socorrista3@geosocorro.local' : 'usuario@geosocorro.local'}</Text> : null}
       </View>
     </SafeAreaView>
   );

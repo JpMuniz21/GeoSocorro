@@ -7,6 +7,17 @@ export const EMERGENCIAS = [
   { id: 'OUTROS', icon: 'ellipsis-horizontal', title: 'Outros', text: 'Outra situação que requer ajuda' },
 ];
 
-export function nomeDaEmergencia(id) {
-  return EMERGENCIAS.find((item) => item.id === id)?.title || 'Solicitação de ajuda';
+// O app envia o tipo como "EMERGENCIA MEDICA" (com espaço); aceita os dois formatos.
+function buscar(tipo) {
+  const id = String(tipo || '').trim().toUpperCase().replace(/\s+/g, '_');
+  return EMERGENCIAS.find((item) => item.id === id);
+}
+
+// Nome amigável do tipo. Tipos livres (ex.: registrados pela Central) aparecem como vieram.
+export function nomeDaEmergencia(tipo) {
+  return buscar(tipo)?.title || (tipo ? String(tipo) : 'Solicitação de ajuda');
+}
+
+export function iconeDaEmergencia(tipo) {
+  return buscar(tipo)?.icon || 'medical';
 }
