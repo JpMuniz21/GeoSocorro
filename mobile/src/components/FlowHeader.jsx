@@ -23,6 +23,6 @@ const styles = StyleSheet.create({
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 19, backgroundColor: '#F7F8FA' },
   steps: { flex: 1, flexDirection: 'row', gap: 5 },
   step: { height: 4, flex: 1, borderRadius: 4, backgroundColor: '#E3E7ED' },
-  stepActive: { backgroundColor: '#EE2636' },
+  stepActive: { backgroundColor: '#D63A3A' },
   stepText: { fontSize: 12, fontWeight: '700', color: '#748093' },
 });

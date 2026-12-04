@@ -27,7 +27,7 @@ export default function HomeScreen() {
         </Pressable>
 
         <Pressable style={styles.secondaryButton} onPress={() => router.push('/auth')}>
-          <Ionicons name="time-outline" size={24} color="#EE2636" />
+          <Ionicons name="time-outline" size={24} color="#D63A3A" />
           <View>
             <Text style={styles.secondaryTitle}>Meus chamados</Text>
             <Text style={styles.secondaryText}>Acompanhe uma solicitação enviada</Text>
@@ -42,7 +42,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F8FAFC' },
   hero: { flex: 1, backgroundColor: '#15233A', paddingHorizontal: 30, justifyContent: 'flex-end', paddingBottom: 40, overflow: 'hidden' },
-  glowOne: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: '#EE2636', opacity: 0.28, top: -130, right: -65 },
+  glowOne: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: '#D63A3A', opacity: 0.28, top: -130, right: -65 },
   glowTwo: { position: 'absolute', width: 180, height: 180, borderRadius: 90, backgroundColor: '#FFFFFF', opacity: 0.06, bottom: -90, left: -35 },
   logo: { marginBottom: 26, marginLeft: -4 },
   title: { color: '#FFFFFF', fontSize: 32, fontWeight: '800', letterSpacing: -0.8 },
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   notice: { backgroundColor: '#FFF1F2', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#FFE0E3' },
   noticeTitle: { color: '#B91C2A', fontWeight: '800', fontSize: 13, marginBottom: 3 },
   noticeText: { color: '#7F2832', fontSize: 12, lineHeight: 17 },
-  primaryButton: { minHeight: 58, borderRadius: 16, backgroundColor: '#EE2636', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9, shadowColor: '#EE2636', shadowOpacity: 0.24, shadowRadius: 12, elevation: 4 },
+  primaryButton: { minHeight: 58, borderRadius: 16, backgroundColor: '#D63A3A', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 9, shadowColor: '#D63A3A', shadowOpacity: 0.24, shadowRadius: 12, elevation: 4 },
   primaryText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
   secondaryButton: { flexDirection: 'row', alignItems: 'center', gap: 13, backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, borderColor: '#E5EAF0', borderWidth: 1 },
   secondaryTitle: { color: '#18263A', fontSize: 15, fontWeight: '800' },

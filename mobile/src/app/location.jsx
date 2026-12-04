@@ -68,7 +68,7 @@ export default function LocationScreen() {
             style={styles.input}
           />
           <Pressable style={styles.searchButton} onPress={searchCep} disabled={loading}>
-            {loading ? <ActivityIndicator color="#EE2636" /> : <Text style={styles.searchText}>Buscar</Text>}
+            {loading ? <ActivityIndicator color="#D63A3A" /> : <Text style={styles.searchText}>Buscar</Text>}
           </Pressable>
         </View>
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -105,15 +105,15 @@ const styles = StyleSheet.create({
   mapCard: { height: 178, backgroundColor: '#EDF2F4', borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E5EAF0' },
   mapGrid: { ...StyleSheet.absoluteFillObject, opacity: 0.7, backgroundColor: '#E9F0EE', transform: [{ rotate: '-8deg' }] },
   pinOuter: { width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(238,38,54,0.18)', alignItems: 'center', justifyContent: 'center' },
-  pinInner: { width: 22, height: 22, borderRadius: 12, backgroundColor: '#EE2636', borderColor: '#FFFFFF', borderWidth: 3 },
+  pinInner: { width: 22, height: 22, borderRadius: 12, backgroundColor: '#D63A3A', borderColor: '#FFFFFF', borderWidth: 3 },
   mapLabel: { position: 'absolute', bottom: 13, color: '#65748A', fontSize: 12, fontWeight: '700' },
   locationButton: { marginTop: 14, minHeight: 52, borderRadius: 13, backgroundColor: '#FFF0F2', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  locationIcon: { color: '#EE2636', fontSize: 19 }, locationText: { color: '#D91D2C', fontWeight: '800', fontSize: 14 },
+  locationIcon: { color: '#D63A3A', fontSize: 19 }, locationText: { color: '#D63A3A', fontWeight: '800', fontSize: 14 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 9, marginVertical: 21 }, line: { height: 1, backgroundColor: '#E6EAF0', flex: 1 }, dividerText: { color: '#78859A', fontSize: 12 },
   label: { color: '#334155', fontSize: 13, fontWeight: '800', marginBottom: 8 }, inputRow: { borderWidth: 1, borderColor: '#DCE3EC', borderRadius: 13, flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
-  input: { flex: 1, paddingHorizontal: 15, minHeight: 52, color: '#15233A', fontSize: 16, fontWeight: '600' }, searchButton: { paddingHorizontal: 15, minHeight: 52, alignItems: 'center', justifyContent: 'center' }, searchText: { color: '#D91D2C', fontSize: 13, fontWeight: '800' },
+  input: { flex: 1, paddingHorizontal: 15, minHeight: 52, color: '#15233A', fontSize: 16, fontWeight: '600' }, searchButton: { paddingHorizontal: 15, minHeight: 52, alignItems: 'center', justifyContent: 'center' }, searchText: { color: '#D63A3A', fontSize: 13, fontWeight: '800' },
   error: { color: '#C81E2D', marginTop: 9, fontSize: 12 }, addressCard: { marginTop: 15, backgroundColor: '#F7F9FC', padding: 15, borderRadius: 14, borderWidth: 1, borderColor: '#E6EAF0' },
   addressLabel: { color: '#688097', fontWeight: '800', fontSize: 10, letterSpacing: 0.8 }, addressText: { color: '#16263A', fontWeight: '800', marginTop: 8, fontSize: 15 }, addressSubtext: { color: '#65748A', marginTop: 3, fontSize: 13 },
   numberInput: { marginTop: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DCE3EC', borderRadius: 10, paddingHorizontal: 12, minHeight: 44, color: '#16263A' },
-  footer: { padding: 16, borderTopWidth: 1, borderColor: '#EEF1F5', backgroundColor: '#FFFFFF' }, continue: { minHeight: 54, borderRadius: 14, backgroundColor: '#EE2636', justifyContent: 'center', alignItems: 'center' }, disabled: { backgroundColor: '#F2B7BD' }, continueText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
+  footer: { padding: 16, borderTopWidth: 1, borderColor: '#EEF1F5', backgroundColor: '#FFFFFF' }, continue: { minHeight: 54, borderRadius: 14, backgroundColor: '#D63A3A', justifyContent: 'center', alignItems: 'center' }, disabled: { backgroundColor: '#EDB0B0' }, continueText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
 });
