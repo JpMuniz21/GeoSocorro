@@ -4,6 +4,10 @@ const { podeTransicionar } = require("./estados");
 const { conflito, naoEncontrado, proibido } = require("../erros");
 const { ranquearUnidadesPorProximidade, candidatasPorProximidade } = require("./despacho");
 
+// Status das unidades (viaturas).
+const UNIDADE_DISPONIVEL = "disponivel";
+const UNIDADE_EM_ATENDIMENTO = "em_deslocamento";
+
 // O cidadão só enxerga o que é dele e nada de dados operacionais internos.
 function visaoUsuario(o) {
   const { id, tipo, status, cep, rua, numero, bairro, cidade, estado, descricao, criadaEm } = o;
@@ -102,12 +106,31 @@ function criarServicoOcorrencias({ repo, notificador }) {
     return apresentar(usuario, o, await repo.listarUnidades());
   }
 
+  // ---------- disponibilidade das unidades ----------
+
+  // Equipe aceitou: a viatura sai da lista de disponíveis enquanto atende.
+  async function ocuparUnidade(unidadeId) {
+    if (unidadeId) await repo.atualizarUnidade(unidadeId, { status: UNIDADE_EM_ATENDIMENTO });
+  }
+
+  // Atendimento encerrado: a viatura volta a ficar disponível, a menos que a
+  // Central a tenha marcado como indisponível nesse meio-tempo.
+  async function liberarUnidade(unidadeId) {
+    if (!unidadeId) return;
+    const unidade = (await repo.listarUnidades()).find((u) => u.id === unidadeId);
+    if (unidade?.status === UNIDADE_EM_ATENDIMENTO) await repo.atualizarUnidade(unidadeId, { status: UNIDADE_DISPONIVEL });
+  }
+
   // ---------- despacho ----------
 
   // Envia a ocorrência (status "aberta") para uma unidade: a escolhida pela central
   // (unidadeId) ou, se não houver, a próxima ainda não tentada da lista de candidatas.
   async function notificarProxima(ocorrencia, usuarioId, unidadeId) {
-    const proxima = unidadeId ?? ocorrencia.unidadesCandidatas.find((u) => !ocorrencia.unidadesTentadas.includes(u));
+    // Na fila automática, pula unidades já tentadas e as que não estão disponíveis agora
+    // (ex.: em outro atendimento). A escolha manual da Central (unidadeId) é respeitada.
+    const disponiveis = new Set((await repo.listarUnidades()).filter((u) => u.status === UNIDADE_DISPONIVEL).map((u) => u.id));
+    const proxima =
+      unidadeId ?? ocorrencia.unidadesCandidatas.find((u) => !ocorrencia.unidadesTentadas.includes(u) && disponiveis.has(u));
     if (proxima === undefined) {
       await repo.registrarEvento(ocorrencia.id, { usuarioId, acao: "sem_unidades_disponiveis" });
       await avisarCentrais(
@@ -169,6 +192,7 @@ function criarServicoOcorrencias({ repo, notificador }) {
       });
       // null = outro socorrista aceitou/cancelou antes (corrida)
       if (!atualizada) throw conflito("OCORRENCIA_JA_RESPONDIDA", "Esta ocorrência já foi respondida");
+      await ocuparUnidade(o.unidadeAtualId);
       return { ocorrencia: atualizada };
     }
 
@@ -197,6 +221,7 @@ function criarServicoOcorrencias({ repo, notificador }) {
       historico: { usuarioId: usuario.id, acao: `status_${novo}` },
     });
     if (!atualizada) throw conflito("OCORRENCIA_STATUS_INVALIDO", "A ocorrência mudou de status; tente novamente");
+    if (novo === STATUS.FINALIZADA || novo === STATUS.CANCELADA) await liberarUnidade(o.unidadeAtualId);
     return atualizada;
   }
 
