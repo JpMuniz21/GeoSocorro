@@ -9,13 +9,16 @@ function createRepo() {
     { id: 4, nome: "Socorrista B (Unidade 1)", email: "socorrista1b@geosocorro.local", perfil: PERFIS.SOCORRISTA, unidadeId: 1, senhaHash: bcrypt.hashSync("socorro123", 8) },
     { id: 5, nome: "Socorrista C (Unidade 2)", email: "socorrista2@geosocorro.local", perfil: PERFIS.SOCORRISTA, unidadeId: 2, senhaHash: bcrypt.hashSync("socorro123", 8) },
     { id: 6, nome: "Usuário Demo", email: "usuario@geosocorro.local", perfil: PERFIS.USUARIO, unidadeId: null, senhaHash: bcrypt.hashSync("usuario123", 8) },
+    { id: 7, nome: "Socorrista D (Unidade 3)", email: "socorrista3@geosocorro.local", perfil: PERFIS.SOCORRISTA, unidadeId: 3, senhaHash: bcrypt.hashSync("socorro123", 8) },
   ];
-  let seqUsuario = 7;
+  let seqUsuario = 8;
+  // Bases de demonstração em Fortaleza/CE (coordenadas aproximadas dos bairros).
   const unidades = [
-    { id: 1, nome: "Unidade 1", tipo: "SAMU", base: "Base Norte", status: "disponivel" },
-    { id: 2, nome: "Unidade 2", tipo: "SAMU", base: "Base Sul", status: "disponivel" },
+    { id: 1, nome: "Unidade 1", tipo: "SAMU", base: "Base Norte (Barra do Ceará)", status: "disponivel", latitude: -3.6955, longitude: -38.5856 },
+    { id: 2, nome: "Unidade 2", tipo: "SAMU", base: "Base Sul (Messejana)", status: "disponivel", latitude: -3.8338, longitude: -38.4919 },
+    { id: 3, nome: "Unidade 3", tipo: "SAMU", base: "Base Centro", status: "disponivel", latitude: -3.7275, longitude: -38.527 },
   ];
-  let seqUnidade = 3;
+  let seqUnidade = 4;
   const ocorrencias = new Map();
   const historico = [];
   const notificacoes = [];

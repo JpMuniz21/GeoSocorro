@@ -2,6 +2,7 @@
 const { STATUS, PERFIS, ORIGENS } = require("../constantes");
 const { podeTransicionar } = require("./estados");
 const { conflito, naoEncontrado, proibido } = require("../erros");
+const { ranquearUnidadesPorProximidade, candidatasPorProximidade } = require("./despacho");
 
 // O cidadão só enxerga o que é dele e nada de dados operacionais internos.
 function visaoUsuario(o) {
@@ -25,7 +26,19 @@ function criarServicoOcorrencias({ repo, notificador }) {
     }
   }
 
-  const apresentar = (usuario, o) => (usuario.perfil === PERFIS.USUARIO ? visaoUsuario(o) : o);
+  // Central/admin recebem, junto com a ocorrência, as unidades ordenadas por distância
+  // (calculado na hora, com o status atual das unidades) para apoiar o despacho.
+  function apresentar(usuario, o, unidades) {
+    if (usuario.perfil === PERFIS.USUARIO) return visaoUsuario(o);
+    if (!unidades || ![PERFIS.CENTRAL, PERFIS.ADMIN].includes(usuario.perfil)) return o;
+    const unidadesPorDistancia = ranquearUnidadesPorProximidade(o, unidades).map(({ id, nome, status, distanciaKm }) => ({
+      id,
+      nome,
+      status,
+      distanciaKm,
+    }));
+    return { ...o, unidadesPorDistancia };
+  }
 
   async function obter(id) {
     const o = await repo.buscarOcorrencia(id);
@@ -55,9 +68,11 @@ function criarServicoOcorrencias({ repo, notificador }) {
 
   async function criar(usuario, dados) {
     const origem = usuario.perfil === PERFIS.USUARIO ? ORIGENS.APP_MOVEL : ORIGENS.CENTRAL;
+    // Sem lista definida pela central, a fila de despacho é montada por proximidade
+    // (se a ocorrência tiver coordenadas): recusa → próxima unidade mais perto.
     const o = await repo.criarOcorrencia({
       ...dados,
-      unidadesCandidatas: dados.unidadesCandidatas ?? [],
+      unidadesCandidatas: dados.unidadesCandidatas ?? candidatasPorProximidade(dados, await repo.listarUnidades()),
       criadaPor: usuario.id,
       origem,
     });
@@ -77,14 +92,14 @@ function criarServicoOcorrencias({ repo, notificador }) {
   }
 
   async function listar(usuario) {
-    const lista = await repo.listarOcorrencias((o) => podeVer(usuario, o));
-    return lista.map((o) => apresentar(usuario, o));
+    const [lista, unidades] = await Promise.all([repo.listarOcorrencias((o) => podeVer(usuario, o)), repo.listarUnidades()]);
+    return lista.map((o) => apresentar(usuario, o, unidades));
   }
 
   async function detalhar(id, usuario) {
     const o = await obterVisivel(id, usuario);
     if (!podeVer(usuario, o)) throw proibido("Sem acesso a esta ocorrência");
-    return apresentar(usuario, o);
+    return apresentar(usuario, o, await repo.listarUnidades());
   }
 
   // ---------- despacho ----------

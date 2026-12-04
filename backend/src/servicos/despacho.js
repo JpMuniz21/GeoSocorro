@@ -1,31 +1,40 @@
+// Cálculo de proximidade entre a ocorrência e as bases das unidades.
+
+const temCoordenadas = (p) => Number.isFinite(p?.latitude) && Number.isFinite(p?.longitude);
+
+// Distância em linha reta (km) entre dois pontos, pela fórmula de Haversine.
 function calcularHaversine(lat1, lon1, lat2, lon2) {
-  const R = 6371; // Raio da Terra em quilómetros
-  const dLat = (lat2 - lat1) * (Math.PI / 180);
-  const dLon = (lon2 - lon1) * (Math.PI / 180);
-  
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * (Math.PI / 180)) *
-      Math.cos(lat2 * (Math.PI / 180)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-
+  const R = 6371; // raio da Terra em km
+  const rad = (g) => (g * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return parseFloat((R * c).toFixed(2)); 
+  return Number((R * c).toFixed(2));
 }
 
-function ranquearUnidadesPorProximidade(latOcorrencia, lngOcorrencia, listaUnidades) {
-  const ranqueadas = listaUnidades.map((unidade) => {
-    const distanciaKm = calcularHaversine(latOcorrencia, lngOcorrencia, unidade.lat, unidade.lng);
-    return {
+// Ordena as unidades da mais próxima para a mais distante da ocorrência.
+// Unidades sem coordenadas (ou ocorrência sem coordenadas) ficam no fim, com distanciaKm null.
+function ranquearUnidadesPorProximidade(ocorrencia, unidades) {
+  return unidades
+    .map((unidade) => ({
       ...unidade,
-      distanciaKm
-    };
-  });
-
-  ranqueadas.sort((a, b) => a.distanciaKm - b.distanciaKm);
-
-  return ranqueadas;
+      distanciaKm:
+        temCoordenadas(ocorrencia) && temCoordenadas(unidade)
+          ? calcularHaversine(ocorrencia.latitude, ocorrencia.longitude, unidade.latitude, unidade.longitude)
+          : null,
+    }))
+    .sort((a, b) => (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity));
 }
 
-module.exports = { calcularHaversine, ranquearUnidadesPorProximidade };
+// Ids das unidades disponíveis com coordenadas, da mais próxima para a mais distante.
+// Usado como fila de despacho automático (recusa → próxima mais perto).
+function candidatasPorProximidade(ocorrencia, unidades) {
+  if (!temCoordenadas(ocorrencia)) return [];
+  return ranquearUnidadesPorProximidade(
+    ocorrencia,
+    unidades.filter((u) => u.status === "disponivel" && temCoordenadas(u))
+  ).map((u) => u.id);
+}
+
+module.exports = { calcularHaversine, ranquearUnidadesPorProximidade, candidatasPorProximidade, temCoordenadas };

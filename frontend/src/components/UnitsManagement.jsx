@@ -11,6 +11,8 @@ export default function UnitsManagement({ unidades, onCadastrar, onAtualizar, on
   const [nome, setNome] = useState('');
   const [tipo, setTipo] = useState('Suporte Básico');
   const [base, setBase] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
   const [focoCampo, setFocoCampo] = useState(null);
 
   // envia novo cadastro diretamente para tabela local
@@ -18,15 +20,23 @@ export default function UnitsManagement({ unidades, onCadastrar, onAtualizar, on
     e.preventDefault();
     if (!nome.trim() || !base.trim()) return;
 
+    // Coordenadas são opcionais, mas só entram se vierem as duas (vírgula ou ponto decimal).
+    const lat = Number(latitude.replace(',', '.'));
+    const lng = Number(longitude.replace(',', '.'));
+    const comCoordenadas = latitude.trim() && longitude.trim() && Number.isFinite(lat) && Number.isFinite(lng);
+
     onCadastrar({
       nome: nome.trim(),
       tipo,
       base: base.trim(),
       status: 'disponivel',
+      ...(comCoordenadas ? { latitude: lat, longitude: lng } : {}),
     });
 
     setNome('');
     setBase('');
+    setLatitude('');
+    setLongitude('');
   };
 
   // estilo compartilhado de campos para anular conflito escuro/claro
@@ -133,6 +143,39 @@ export default function UnitsManagement({ unidades, onCadastrar, onAtualizar, on
           />
         </div>
 
+        {/* posição da base: usada no mapa e no despacho por proximidade */}
+        <div>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#334155', marginBottom: '6px' }}>
+            Latitude da base (opcional)
+          </label>
+          <input
+            type="text"
+            inputMode="decimal"
+            placeholder="Ex: -3.7372"
+            value={latitude}
+            onChange={(e) => setLatitude(e.target.value)}
+            onFocus={() => setFocoCampo('latitude')}
+            onBlur={() => setFocoCampo(null)}
+            style={estiloCampo('latitude')}
+          />
+        </div>
+
+        <div>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#334155', marginBottom: '6px' }}>
+            Longitude da base (opcional)
+          </label>
+          <input
+            type="text"
+            inputMode="decimal"
+            placeholder="Ex: -38.5003"
+            value={longitude}
+            onChange={(e) => setLongitude(e.target.value)}
+            onFocus={() => setFocoCampo('longitude')}
+            onBlur={() => setFocoCampo(null)}
+            style={estiloCampo('longitude')}
+          />
+        </div>
+
         <div style={{ display: 'flex', alignItems: 'flex-end' }}>
           <button
             type="submit"
@@ -180,7 +223,12 @@ export default function UnitsManagement({ unidades, onCadastrar, onAtualizar, on
                   <tr key={u.id || u.nome} style={{ borderBottom: '1px solid #f0f7ff' }}>
                     <td style={{ padding: '12px', fontWeight: '700', color: '#0f172a' }}>{u.nome}</td>
                     <td style={{ padding: '12px', color: '#334155' }}>{u.tipo}</td>
-                    <td style={{ padding: '12px', color: '#334155' }}>{u.base}</td>
+                    <td style={{ padding: '12px', color: '#334155' }}>
+                      {u.base}
+                      {Number.isFinite(u.latitude) && Number.isFinite(u.longitude) ? null : (
+                        <span style={{ display: 'block', fontSize: '11px', color: '#b45309' }}>sem coordenadas (fora do mapa)</span>
+                      )}
+                    </td>
                     <td style={{ padding: '12px' }}>
                       <span
                         style={{

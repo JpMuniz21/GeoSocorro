@@ -1,8 +1,10 @@
+import { formatarKm, rotuloDespacho, unidadeSugerida, unidadesParaDespacho } from '../utils/despacho';
 
 // alerta topo em tons de azul pastel com botao de chamada em alto destaque
 export default function NotificationBanner({ chamado, unidades, onIniciarAnalise, onDespachar }) {
   if (!chamado) return null;
-  const disponiveis = unidades.filter((unidade) => unidade.status === 'disponivel');
+  const disponiveis = unidadesParaDespacho(chamado, unidades);
+  const sugerida = unidadeSugerida(chamado, unidades);
 
   return (
     <div
@@ -59,6 +61,11 @@ export default function NotificationBanner({ chamado, unidades, onIniciarAnalise
         <p style={{ margin: 0, fontSize: '13.5px', color: '#334155', lineHeight: '1.4' }}>
           Endereço: {chamado.rua}, {chamado.numero} — {chamado.bairro} ({chamado.cidade}/{chamado.estado}) • CEP: {chamado.cep}
         </p>
+        {sugerida ? (
+          <p style={{ margin: '6px 0 0 0', fontSize: '13px', color: '#0c4a6e', fontWeight: 700 }}>
+            Unidade mais próxima: {sugerida.nome} ({formatarKm(sugerida.distanciaKm)})
+          </p>
+        ) : null}
       </div>
 
       {/* botoes com destaque maximo para o aceite de chamada */}
@@ -66,7 +73,7 @@ export default function NotificationBanner({ chamado, unidades, onIniciarAnalise
         <button onClick={() => onIniciarAnalise(chamado.id)} style={analysisButton}>Iniciar análise</button>
         {disponiveis.length ? disponiveis.map((unidade, index) => (
           <button key={unidade.id} onClick={() => onDespachar(chamado.id, unidade.id)} style={index === 0 ? primaryButton : secondaryButton}>
-            Despachar {unidade.nome}
+            {rotuloDespacho(unidade)}
           </button>
         )) : <span style={{ color: '#b91c1c', fontWeight: 700, fontSize: 13 }}>Nenhuma unidade disponível</span>}
       </div>
