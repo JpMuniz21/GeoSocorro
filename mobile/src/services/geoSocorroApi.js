@@ -54,12 +54,9 @@ export const geoSocorroApi = {
     };
   },
 
-  async register({ nome, email, senha }) {
-    return request('/auth/cadastro', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome, email, senha }),
-    });
+  // Sessão anônima para o cidadão pedir ajuda sem cadastro nem senha.
+  async guestSession() {
+    return request('/auth/visitante', { method: 'POST' });
   },
 
   async login({ email, senha }) {

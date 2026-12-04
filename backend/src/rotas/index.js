@@ -1,3 +1,4 @@
+const crypto = require("node:crypto");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
@@ -96,6 +97,17 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
     keyGenerator: (req) => `u${req.usuario.id}`,
   });
 
+  function sessao(usuario) {
+    const token = jwt.sign({ perfil: usuario.perfil, unidadeId: usuario.unidadeId }, config.jwtSecret, {
+      subject: String(usuario.id),
+      expiresIn: config.jwtExpiraEm,
+    });
+    return {
+      token,
+      usuario: { id: usuario.id, nome: usuario.nome, perfil: usuario.perfil, unidadeId: usuario.unidadeId },
+    };
+  }
+
   r.post(
     "/auth/login",
     limitadorLogin,
@@ -105,14 +117,25 @@ function criarRotas({ repo, servico, loginMax = config.loginRateMax, cadastroMax
       if (!usuario || !(await bcrypt.compare(senha, usuario.senhaHash))) {
         throw naoAutenticado("E-mail ou senha incorretos");
       }
-      const token = jwt.sign({ perfil: usuario.perfil, unidadeId: usuario.unidadeId }, config.jwtSecret, {
-        subject: String(usuario.id),
-        expiresIn: config.jwtExpiraEm,
+      res.json(sessao(usuario));
+    })
+  );
+
+  // Pedido de ajuda sem cadastro: quem está numa emergência não deve precisar
+  // criar conta nem lembrar senha. Cria um cidadão anônimo (perfil "usuario")
+  // e devolve um token para ele abrir e acompanhar o próprio chamado.
+  r.post(
+    "/auth/visitante",
+    limitadorCadastro,
+    rota(async (req, res) => {
+      const usuario = await repo.criarUsuario({
+        nome: "Visitante",
+        email: `visitante-${crypto.randomUUID()}@visitante.geosocorro.local`,
+        perfil: PERFIS.USUARIO,
+        // Senha aleatória descartada: a conta não pode ser usada no /auth/login.
+        senhaHash: await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10),
       });
-      res.json({
-        token,
-        usuario: { id: usuario.id, nome: usuario.nome, perfil: usuario.perfil, unidadeId: usuario.unidadeId },
-      });
+      res.status(201).json(sessao(usuario));
     })
   );
 
