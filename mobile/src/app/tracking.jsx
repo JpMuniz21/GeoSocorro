@@ -34,7 +34,7 @@ const statusLabels = {
 };
 
 export default function TrackingScreen() {
-  const { request, protocol, session, resetRequest } = useRequest();
+  const { protocol, session } = useRequest();
   const protocolId = protocol?.id;
   const [occurrence, setOccurrence] = useState(protocol);
   const [history, setHistory] = useState([]);
@@ -78,16 +78,18 @@ export default function TrackingScreen() {
     time: formatTime(eventTime(['solicitacao_criada', 'analise_iniciada', 'notificada', 'status_em_deslocamento', 'status_finalizada'][index])),
   }));
 
-  function startNewRequest() {
-    resetRequest();
+  // Não apaga o chamado: "Meus chamados", na tela inicial, volta para este acompanhamento.
+  function voltarAoInicio() {
     router.replace('/');
   }
 
   // Sem chamado em andamento (ex.: página recarregada ou aberta direto pela URL), volta ao início.
   if (!protocolId) return <Redirect href="/" />;
 
-  const cidadeUf = [request.cidade, request.estado].filter(Boolean).join('/');
-  const complemento = [request.bairro, cidadeUf].filter(Boolean).join(' · ');
+  // Dados do próprio chamado (não do formulário, que é limpo ao pedir uma nova ajuda).
+  const local = occurrence || protocol;
+  const cidadeUf = [local.cidade, local.estado].filter(Boolean).join('/');
+  const complemento = [local.bairro, cidadeUf].filter(Boolean).join(' · ');
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
@@ -98,7 +100,7 @@ export default function TrackingScreen() {
 
         <View style={styles.protocolCard}>
           <View style={styles.protocolSymbol}><Marca variante="icone" altura={24} /></View>
-          <View style={styles.protocolInfo}><Text style={styles.protocolLabel}>OCORRÊNCIA</Text><Text style={styles.protocol}>#{protocolId}</Text><Text style={styles.protocolType}>{nomeDaEmergencia(request.tipo)}</Text></View>
+          <View style={styles.protocolInfo}><Text style={styles.protocolLabel}>OCORRÊNCIA</Text><Text style={styles.protocol}>#{protocolId}</Text><Text style={styles.protocolType}>{nomeDaEmergencia(local.tipo)}</Text></View>
           <Text style={styles.statusBadge}>{statusLabels[currentStatus] || currentStatus}</Text>
         </View>
 
@@ -113,9 +115,9 @@ export default function TrackingScreen() {
           ))}
         </View>
 
-        <View style={styles.addressCard}><Text style={styles.addressLabel}>LOCAL INFORMADO</Text><Text style={styles.address}>{request.rua || 'Endereço da ocorrência'}{request.numero ? `, ${request.numero}` : ''}</Text>{complemento ? <Text style={styles.addressSub}>{complemento}</Text> : null}</View>
+        <View style={styles.addressCard}><Text style={styles.addressLabel}>LOCAL INFORMADO</Text><Text style={styles.address}>{local.rua || 'Endereço da ocorrência'}{local.numero ? `, ${local.numero}` : ''}</Text>{complemento ? <Text style={styles.addressSub}>{complemento}</Text> : null}</View>
       </ScrollView>
-      <View style={styles.footer}><Pressable onPress={startNewRequest} style={styles.button}><Text style={styles.buttonText}>Voltar ao início</Text></Pressable></View>
+      <View style={styles.footer}><Pressable onPress={voltarAoInicio} style={styles.button}><Text style={styles.buttonText}>Voltar ao início</Text></Pressable></View>
     </SafeAreaView>
   );
 }

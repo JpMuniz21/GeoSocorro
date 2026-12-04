@@ -3,8 +3,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Marca from '../components/Marca';
+import { useRequest } from '../context/RequestContext';
 
 export default function HomeScreen() {
+  // Pedir ajuda não exige conta: o chamado enviado fica guardado neste aparelho
+  // (sessão anônima) e "Meus chamados" volta direto para o acompanhamento.
+  const { protocol, resetRequest } = useRequest();
+  const temChamado = typeof protocol?.id === 'number';
+
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.hero}>
@@ -21,21 +27,21 @@ export default function HomeScreen() {
           <Text style={styles.noticeText}>Este aplicativo é acadêmico. Em uma emergência real, ligue 192.</Text>
         </View>
 
-        <Pressable style={styles.primaryButton} onPress={() => router.push('/auth')}>
+        <Pressable style={styles.primaryButton} onPress={() => { resetRequest(); router.push('/location'); }}>
           <Ionicons name="medical" size={18} color="#FFFFFF" />
           <Text style={styles.primaryText}>Solicitar ajuda</Text>
         </Pressable>
 
-        <Pressable style={styles.secondaryButton} onPress={() => router.push('/auth')}>
+        <Pressable style={[styles.secondaryButton, !temChamado && styles.semChamado]} disabled={!temChamado} onPress={() => router.push('/tracking')}>
           <Ionicons name="time-outline" size={24} color="#D63A3A" />
           <View>
             <Text style={styles.secondaryTitle}>Meus chamados</Text>
-            <Text style={styles.secondaryText}>Acompanhe uma solicitação enviada</Text>
+            <Text style={styles.secondaryText}>{temChamado ? `Acompanhe o chamado #${protocol.id}` : 'Nenhum chamado enviado deste aparelho'}</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color="#9AA6B7" style={styles.chevron} />
         </Pressable>
 
-        <Pressable style={styles.equipeLink} onPress={() => router.push({ pathname: '/auth', params: { perfil: 'socorrista' } })}>
+        <Pressable style={styles.equipeLink} onPress={() => router.push('/auth')}>
           <Ionicons name="shield-checkmark-outline" size={16} color="#475569" />
           <Text style={styles.equipeText}>Sou da equipe de socorro</Text>
         </Pressable>
@@ -61,6 +67,7 @@ const styles = StyleSheet.create({
   secondaryButton: { flexDirection: 'row', alignItems: 'center', gap: 13, backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, borderColor: '#E5EAF0', borderWidth: 1 },
   secondaryTitle: { color: '#18263A', fontSize: 15, fontWeight: '800' },
   secondaryText: { color: '#758195', fontSize: 12, marginTop: 2 },
+  semChamado: { opacity: 0.55 },
   chevron: { marginLeft: 'auto' },
   equipeLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4 },
   equipeText: { color: '#475569', fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },

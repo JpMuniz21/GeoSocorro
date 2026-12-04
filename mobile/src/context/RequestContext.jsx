@@ -32,10 +32,8 @@ export function RequestProvider({ children }) {
       updateRequest: (changes) => setRequest((current) => ({ ...current, ...changes })),
       setProtocol,
       setSession,
-      resetRequest: () => {
-        setRequest(initialRequest);
-        setProtocol(null);
-      },
+      // Limpa só o formulário: o último chamado continua acompanhável até um novo ser enviado.
+      resetRequest: () => setRequest(initialRequest),
     }),
     [request, protocol, session]
   );

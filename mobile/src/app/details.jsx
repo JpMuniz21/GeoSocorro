@@ -11,7 +11,7 @@ function DetailRow({ label, value, onPress }) {
 }
 
 export default function DetailsScreen() {
-  const { request, session, updateRequest, setProtocol } = useRequest();
+  const { request, session, updateRequest, setProtocol, setSession } = useRequest();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
@@ -19,7 +19,12 @@ export default function DetailsScreen() {
     setError('');
     setSending(true);
     try {
-      if (!session?.token) throw new Error('Faça login para enviar o chamado.');
+      // Quem pede ajuda não faz login: a sessão anônima é criada aqui, no envio.
+      let sessao = session;
+      if (!sessao?.token || sessao.usuario?.perfil !== 'usuario') {
+        sessao = await geoSocorroApi.guestSession();
+        setSession(sessao);
+      }
       const result = await geoSocorroApi.createOccurrence({
         tipo: request.tipo.replaceAll('_', ' '),
         cep: request.cep,
@@ -32,7 +37,7 @@ export default function DetailsScreen() {
         ...(typeof request.latitude === 'number' && typeof request.longitude === 'number'
           ? { latitude: request.latitude, longitude: request.longitude }
           : {}),
-      }, session.token);
+      }, sessao.token);
       setProtocol(result.ocorrencia);
       router.replace('/tracking');
     } catch (err) {
