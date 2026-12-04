@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Marca from '../components/Marca';
 
 export default function HomeScreen() {
   return (
@@ -9,7 +10,7 @@ export default function HomeScreen() {
       <View style={styles.hero}>
         <View style={styles.glowOne} />
         <View style={styles.glowTwo} />
-        <View style={styles.logo}><Ionicons name="medical" size={34} color="#FFFFFF" /></View>
+        <Marca variante="logoEscuro" altura={44} style={styles.logo} />
         <Text style={styles.title}>Ajuda Rápida</Text>
         <Text style={styles.subtitle}>Solicite atendimento e acompanhe sua ocorrência em um só lugar.</Text>
       </View>
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
   hero: { flex: 1, backgroundColor: '#15233A', paddingHorizontal: 30, justifyContent: 'flex-end', paddingBottom: 40, overflow: 'hidden' },
   glowOne: { position: 'absolute', width: 280, height: 280, borderRadius: 140, backgroundColor: '#EE2636', opacity: 0.28, top: -130, right: -65 },
   glowTwo: { position: 'absolute', width: 180, height: 180, borderRadius: 90, backgroundColor: '#FFFFFF', opacity: 0.06, bottom: -90, left: -35 },
-  logo: { width: 64, height: 64, borderRadius: 20, backgroundColor: '#EE2636', alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
+  logo: { marginBottom: 26, marginLeft: -4 },
   title: { color: '#FFFFFF', fontSize: 32, fontWeight: '800', letterSpacing: -0.8 },
   subtitle: { color: '#D8E0EC', fontSize: 16, lineHeight: 24, marginTop: 10, maxWidth: 290 },
   panel: { padding: 24, paddingTop: 28, paddingBottom: 32, gap: 15 },

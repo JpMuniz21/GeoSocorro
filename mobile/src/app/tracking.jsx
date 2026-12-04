@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRequest } from '../context/RequestContext';
 import { nomeDaEmergencia } from '../constants/emergencias';
+import Marca from '../components/Marca';
 import { geoSocorroApi } from '../services/geoSocorroApi';
 
 const steps = [
@@ -96,7 +97,7 @@ export default function TrackingScreen() {
         <Text style={styles.subtitle}>{statusLabels[currentStatus] || 'A Central recebeu sua solicitação.'}</Text>
 
         <View style={styles.protocolCard}>
-          <View style={styles.protocolSymbol}><Ionicons name="medical" size={20} color="#EE2636" /></View>
+          <View style={styles.protocolSymbol}><Marca variante="icone" altura={24} /></View>
           <View style={styles.protocolInfo}><Text style={styles.protocolLabel}>OCORRÊNCIA</Text><Text style={styles.protocol}>#{protocolId}</Text><Text style={styles.protocolType}>{nomeDaEmergencia(request.tipo)}</Text></View>
           <Text style={styles.statusBadge}>{statusLabels[currentStatus] || currentStatus}</Text>
         </View>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Marca from '../components/Marca';
 import { useRequest } from '../context/RequestContext';
 import { geoSocorroApi } from '../services/geoSocorroApi';
 
@@ -34,7 +34,7 @@ export default function AuthScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.content}>
-        <View style={styles.symbol}><Ionicons name="medical" size={30} color="#EE2636" /></View>
+        <View style={styles.symbol}><Marca variante="icone" altura={32} /></View>
         <Text style={styles.title}>{mode === 'login' ? 'Acesse sua conta' : 'Crie sua conta'}</Text>
         <Text style={styles.subtitle}>Use sua conta para registrar e acompanhar chamados.</Text>
         {mode === 'register' ? <TextInput value={nome} onChangeText={setNome} placeholder="Nome completo" placeholderTextColor="#8793A5" style={styles.input} /> : null}

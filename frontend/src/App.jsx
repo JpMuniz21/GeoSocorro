@@ -4,6 +4,8 @@ import OccurrenceList from './components/OccurrenceList';
 import UnitsManagement from './components/UnitsManagement';
 import ActionHistoryModal from './components/ActionHistoryModal';
 import { socorristasApi } from './services/socorristasApi';
+import logoHorizontal from './assets/logo_horizontal.svg';
+import icone from './assets/icone.svg';
 
 // painel operacional principal do frontend 4
 export default function App() {
@@ -130,7 +132,7 @@ export default function App() {
     return (
       <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f0f7ff', padding: 20 }}>
         <form onSubmit={handleLogin} style={{ width: '100%', maxWidth: 390, background: '#fff', padding: 28, borderRadius: 16, border: '1px solid #dbeafe', boxShadow: '0 8px 30px rgba(2,132,199,.12)' }}>
-          <p style={{ color: '#0369a1', fontWeight: 800, margin: 0 }}>GEO SOCORRO</p>
+          <img src={logoHorizontal} alt="GeoSocorro" style={{ height: 40, display: 'block', marginBottom: 12 }} />
           <h1 style={{ color: '#0c4a6e', margin: '8px 0' }}>Acesso da Central</h1>
           <p style={{ color: '#64748b', fontSize: 14 }}>Entre para monitorar e despachar as ocorrências recebidas.</p>
           <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" aria-label="E-mail" style={loginInput} />
@@ -163,6 +165,8 @@ export default function App() {
             boxShadow: '0 2px 4px rgba(2, 132, 199, 0.04)',
           }}
         >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <img src={icone} alt="" style={{ height: 44, flexShrink: 0 }} />
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
               <span
@@ -184,6 +188,7 @@ export default function App() {
             <small style={{ color: '#64748b', fontSize: '13px' }}>
               Painel Operacional de Equipes de Campo e Despacho
             </small>
+          </div>
           </div>
 
           {/* alternador de abas em azul pastel */}
