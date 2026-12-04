@@ -8,6 +8,8 @@ const initialRequest = {
   bairro: '',
   cidade: '',
   estado: '',
+  latitude: null,
+  longitude: null,
   numero: '',
   referencia: '',
   tipo: '',

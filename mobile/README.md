@@ -4,7 +4,7 @@ Aplicativo React Native/Expo para o usuário solicitar ajuda e acompanhar uma oc
 
 ## Fluxo
 
-1. Informar localização por CEP ou localização simulada.
+1. Informar a localização: GPS do aparelho ("Usar minha localização atual") ou CEP.
 2. Selecionar o tipo de emergência.
 3. Descrever o ocorrido e enviar a solicitação.
 4. Acompanhar o status da ocorrência.
@@ -14,15 +14,17 @@ Aplicativo React Native/Expo para o usuário solicitar ajuda e acompanhar uma oc
 O app já possui uma camada em `src/services/geoSocorroApi.js`, preparada para consumir:
 
 - `GET /cep/:cep`
+- `GET /geocodificar/reversa?lat=&lng=` (GPS → endereço)
 - `POST /ocorrencias`
 
-Enquanto essas rotas ainda não estiverem prontas no backend, o aplicativo usa dados de demonstração para manter o fluxo apresentável.
+A localização atual usa `expo-location` (permissão em primeiro plano). As coordenadas seguem junto com a ocorrência (`latitude`/`longitude`).
 
 ## Executar
 
 ```bash
 cd mobile
 npm install
+npx expo install expo-location   # se ainda não instalou
 npx expo start
 ```
 

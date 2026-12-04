@@ -33,7 +33,13 @@
           "backgroundColor": "#FFFFFF"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O GeoSocorro usa sua localização para enviar o socorro ao local correto."
+        }
+      ]
     ]
   }
 }
