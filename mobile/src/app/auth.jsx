@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useRequest } from '../context/RequestContext';
 import { geoSocorroApi } from '../services/geoSocorroApi';
 
@@ -33,7 +34,7 @@ export default function AuthScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.content}>
-        <Text style={styles.symbol}>✚</Text>
+        <View style={styles.symbol}><Ionicons name="medical" size={30} color="#EE2636" /></View>
         <Text style={styles.title}>{mode === 'login' ? 'Acesse sua conta' : 'Crie sua conta'}</Text>
         <Text style={styles.subtitle}>Use sua conta para registrar e acompanhar chamados.</Text>
         {mode === 'register' ? <TextInput value={nome} onChangeText={setNome} placeholder="Nome completo" placeholderTextColor="#8793A5" style={styles.input} /> : null}
@@ -49,5 +50,5 @@ export default function AuthScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' }, content: { flex: 1, padding: 28, justifyContent: 'center' }, symbol: { color: '#EE2636', fontSize: 56, fontWeight: '900', marginBottom: 20 }, title: { color: '#15233A', fontSize: 29, fontWeight: '800' }, subtitle: { color: '#68758A', fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 28 }, input: { backgroundColor: '#fff', minHeight: 54, borderWidth: 1, borderColor: '#DCE3EC', borderRadius: 14, paddingHorizontal: 15, marginBottom: 12, color: '#15233A' }, button: { marginTop: 8, minHeight: 54, backgroundColor: '#EE2636', borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, disabled: { opacity: 0.65 }, buttonText: { color: '#fff', fontWeight: '800', fontSize: 15 }, link: { color: '#D91D2C', fontWeight: '800', textAlign: 'center', marginTop: 20 }, error: { color: '#C81E2D', marginBottom: 8, lineHeight: 18 }, demo: { color: '#78859A', fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 23 },
+  screen: { flex: 1, backgroundColor: '#F8FAFC' }, content: { flex: 1, padding: 28, justifyContent: 'center' }, symbol: { width: 56, height: 56, borderRadius: 18, backgroundColor: '#FFF0F2', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }, title: { color: '#15233A', fontSize: 29, fontWeight: '800' }, subtitle: { color: '#68758A', fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 28 }, input: { backgroundColor: '#fff', minHeight: 54, borderWidth: 1, borderColor: '#DCE3EC', borderRadius: 14, paddingHorizontal: 15, marginBottom: 12, color: '#15233A' }, button: { marginTop: 8, minHeight: 54, backgroundColor: '#EE2636', borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, disabled: { opacity: 0.65 }, buttonText: { color: '#fff', fontWeight: '800', fontSize: 15 }, link: { color: '#D91D2C', fontWeight: '800', textAlign: 'center', marginTop: 20 }, error: { color: '#C81E2D', marginBottom: 8, lineHeight: 18 }, demo: { color: '#78859A', fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 23 },
 });
