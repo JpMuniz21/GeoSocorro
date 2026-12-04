@@ -45,6 +45,9 @@ const unidadeSchema = z
     tipo: texto(2, 80),
     base: texto(2, 80),
     status: z.enum(["disponivel", "em_deslocamento", "indisponivel"]).optional(),
+    // Posição da base (opcional): usada para ranquear o despacho por proximidade.
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
   })
   .strict();
 const unidadePatchSchema = unidadeSchema.partial().refine((dados) => Object.keys(dados).length > 0, "Informe ao menos um campo");

@@ -3,6 +3,7 @@ import NotificationBanner from './components/NotificationBanner';
 import OccurrenceList from './components/OccurrenceList';
 import UnitsManagement from './components/UnitsManagement';
 import ActionHistoryModal from './components/ActionHistoryModal';
+import MapaOperacional from './components/MapaOperacional';
 import { socorristasApi } from './services/socorristasApi';
 import logoHorizontal from './assets/logo_horizontal.svg';
 import icone from './assets/icone.svg';
@@ -302,6 +303,8 @@ export default function App() {
 
         {/* conteudo principal por aba selecionada */}
         {tab === 'ocorrencias' ? (
+          <>
+          <MapaOperacional ocorrencias={ocorrencias} unidades={unidades} />
           <OccurrenceList
             ocorrencias={ocorrencias}
             unidades={unidades}
@@ -310,6 +313,7 @@ export default function App() {
             onIniciarAnalise={handleIniciarAnalise}
             onDespachar={handleDespachar}
           />
+          </>
         ) : (
           <UnitsManagement
             unidades={unidades}

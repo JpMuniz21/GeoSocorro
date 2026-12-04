@@ -1,3 +1,4 @@
+import { rotuloDespacho, unidadesParaDespacho } from '../utils/despacho';
 
 // mapeamento de badges em tons pastel
 const statusConfig = {
@@ -47,7 +48,6 @@ const statusConfig = {
 
 // lista chamados operacionais com botao de chamada em destaque
 export default function OccurrenceList({ ocorrencias, unidades, onAtualizarStatus, onVerHistorico, onIniciarAnalise, onDespachar }) {
-  const disponiveis = unidades.filter((unidade) => unidade.status === 'disponivel');
   return (
     <div
       style={{
@@ -179,7 +179,17 @@ export default function OccurrenceList({ ocorrencias, unidades, onAtualizarStatu
                   {item.status === 'aberta' && (
                     <>
                       <button onClick={() => onIniciarAnalise(item.id)} style={styles.secondaryDispatchButton}>Iniciar análise</button>
-                      {disponiveis.map((unidade, index) => <button key={unidade.id} onClick={() => onDespachar(item.id, unidade.id)} style={index === 0 ? styles.dispatchButton : styles.secondaryDispatchButton}>Despachar {unidade.nome}</button>)}
+                      {/* unidades disponíveis da mais próxima para a mais distante; a primeira em destaque */}
+                      {unidadesParaDespacho(item, unidades).map((unidade, index) => (
+                        <button
+                          key={unidade.id}
+                          onClick={() => onDespachar(item.id, unidade.id)}
+                          style={index === 0 ? styles.dispatchButton : styles.secondaryDispatchButton}
+                          title={index === 0 && unidade.distanciaKm !== null ? 'Unidade disponível mais próxima' : undefined}
+                        >
+                          {rotuloDespacho(unidade)}
+                        </button>
+                      ))}
                     </>
                   )}
 
