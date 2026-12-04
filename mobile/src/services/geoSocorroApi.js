@@ -91,4 +91,34 @@ export const geoSocorroApi = {
     });
     return data.historico || [];
   },
+
+  // ---------- equipe de socorro ----------
+
+  // Para o socorrista, o backend só devolve os chamados da unidade dele.
+  async listOccurrences(token) {
+    const data = await request('/ocorrencias', { headers: { Authorization: `Bearer ${token}` } });
+    return data.ocorrencias || [];
+  },
+
+  async getUnits(token) {
+    const data = await request('/unidades', { headers: { Authorization: `Bearer ${token}` } });
+    return data.unidades || [];
+  },
+
+  // Aceitar (aceite: true) ou recusar com motivo; na recusa o backend encaminha para a próxima unidade.
+  async respondOccurrence(id, { aceite, motivo }, token) {
+    return request(`/ocorrencias/${id}/resposta`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(motivo ? { aceite, motivo } : { aceite }),
+    });
+  },
+
+  async updateStatus(id, status, token) {
+    return request(`/ocorrencias/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status }),
+    });
+  },
 };

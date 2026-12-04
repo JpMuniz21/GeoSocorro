@@ -47,6 +47,7 @@ export default function MapaOperacional({ ocorrencias, unidades }) {
         <div style={estilos.legenda}>
           <Legenda cor="#D63A3A" texto="Ocorrência" />
           <Legenda cor={corUnidade.disponivel} texto="Unidade disponível" />
+          <Legenda cor={corUnidade.em_deslocamento} texto="Em atendimento" />
           <Legenda cor={corUnidade.indisponivel} texto="Indisponível" />
           <Legenda tracejado texto="Sugestão (mais próxima)" />
           <Legenda linha texto="Unidade despachada" />

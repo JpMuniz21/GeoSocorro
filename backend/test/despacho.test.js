@@ -100,3 +100,46 @@ test("unidade aceita coordenadas da base e valida os limites", async () => {
     .send({ nome: "USA-05", tipo: "Suporte Avançado", base: "Base X", latitude: 123, longitude: -38.46 });
   assert.equal(ruim.status, 400);
 });
+
+test("viatura fica ocupada ao aceitar e volta a ficar disponível ao finalizar", async () => {
+  const { app, usuario, central, s2 } = await setup();
+  const statusDa = async (id) => (await request(app).get("/unidades").set(auth(central))).body.unidades.find((u) => u.id === id).status;
+  const o = (await request(app).post("/ocorrencias").set(auth(usuario)).send(pedidoMessejana)).body.ocorrencia;
+
+  await request(app).post(`/ocorrencias/${o.id}/notificar`).set(auth(central));
+  await request(app).post(`/ocorrencias/${o.id}/resposta`).set(auth(s2)).send({ aceite: true });
+  assert.equal(await statusDa(2), "em_deslocamento");
+
+  // enquanto atende, a fila automática de outro chamado pula a Unidade 2
+  const outra = (await request(app).post("/ocorrencias").set(auth(usuario)).send(pedidoMessejana)).body.ocorrencia;
+  const notif = await request(app).post(`/ocorrencias/${outra.id}/notificar`).set(auth(central));
+  assert.equal(notif.body.ocorrencia.unidadeAtualId, 3);
+
+  await request(app).patch(`/ocorrencias/${o.id}/status`).set(auth(s2)).send({ status: "em_deslocamento" });
+  const fim = await request(app).patch(`/ocorrencias/${o.id}/status`).set(auth(s2)).send({ status: "finalizada" });
+  assert.equal(fim.status, 200);
+  assert.equal(await statusDa(2), "disponivel");
+});
+
+test("central pode finalizar um atendimento em deslocamento (reserva da equipe)", async () => {
+  const { app, usuario, central, s2 } = await setup();
+  const o = (await request(app).post("/ocorrencias").set(auth(usuario)).send(pedidoMessejana)).body.ocorrencia;
+  await request(app).post(`/ocorrencias/${o.id}/notificar`).set(auth(central));
+  await request(app).post(`/ocorrencias/${o.id}/resposta`).set(auth(s2)).send({ aceite: true });
+  await request(app).patch(`/ocorrencias/${o.id}/status`).set(auth(central)).send({ status: "em_deslocamento" });
+  const fim = await request(app).patch(`/ocorrencias/${o.id}/status`).set(auth(central)).send({ status: "finalizada" });
+  assert.equal(fim.status, 200);
+  assert.equal(fim.body.ocorrencia.status, "finalizada");
+});
+
+test("unidade marcada indisponível pela central não é liberada ao finalizar", async () => {
+  const { app, usuario, central, s2 } = await setup();
+  const o = (await request(app).post("/ocorrencias").set(auth(usuario)).send(pedidoMessejana)).body.ocorrencia;
+  await request(app).post(`/ocorrencias/${o.id}/notificar`).set(auth(central));
+  await request(app).post(`/ocorrencias/${o.id}/resposta`).set(auth(s2)).send({ aceite: true });
+  await request(app).patch("/unidades/2").set(auth(central)).send({ status: "indisponivel" });
+  await request(app).patch(`/ocorrencias/${o.id}/status`).set(auth(s2)).send({ status: "em_deslocamento" });
+  await request(app).patch(`/ocorrencias/${o.id}/status`).set(auth(s2)).send({ status: "finalizada" });
+  const u2 = (await request(app).get("/unidades").set(auth(central))).body.unidades.find((u) => u.id === 2);
+  assert.equal(u2.status, "indisponivel");
+});

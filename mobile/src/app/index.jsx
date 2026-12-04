@@ -34,6 +34,11 @@ export default function HomeScreen() {
           </View>
           <Ionicons name="chevron-forward" size={20} color="#9AA6B7" style={styles.chevron} />
         </Pressable>
+
+        <Pressable style={styles.equipeLink} onPress={() => router.push({ pathname: '/auth', params: { perfil: 'socorrista' } })}>
+          <Ionicons name="shield-checkmark-outline" size={16} color="#475569" />
+          <Text style={styles.equipeText}>Sou da equipe de socorro</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -57,4 +62,6 @@ const styles = StyleSheet.create({
   secondaryTitle: { color: '#18263A', fontSize: 15, fontWeight: '800' },
   secondaryText: { color: '#758195', fontSize: 12, marginTop: 2 },
   chevron: { marginLeft: 'auto' },
+  equipeLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4 },
+  equipeText: { color: '#475569', fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },
 });
