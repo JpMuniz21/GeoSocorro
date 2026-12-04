@@ -29,6 +29,9 @@ export default function DetailsScreen() {
         cidade: request.cidade,
         estado: request.estado,
         descricao: request.descricao,
+        ...(typeof request.latitude === 'number' && typeof request.longitude === 'number'
+          ? { latitude: request.latitude, longitude: request.longitude }
+          : {}),
       }, session.token);
       setProtocol(result.ocorrencia);
       router.replace('/tracking');
