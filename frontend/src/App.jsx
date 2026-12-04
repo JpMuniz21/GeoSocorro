@@ -8,6 +8,10 @@ import { socorristasApi } from './services/socorristasApi';
 import logoHorizontal from './assets/logo_horizontal.svg';
 import icone from './assets/icone.svg';
 
+// Conta de demonstração do seed do backend: só preenche o login em desenvolvimento
+// (npm run dev); no build publicado os campos começam vazios.
+const DEMO = import.meta.env.DEV ? { email: 'central@geosocorro.local', senha: 'central123' } : null;
+
 // painel operacional principal do frontend 4
 export default function App() {
   const [tab, setTab] = useState('ocorrencias');
@@ -17,8 +21,8 @@ export default function App() {
   const [itemHistorico, setItemHistorico] = useState(null);
   const [logsHistorico, setLogsHistorico] = useState([]);
   const [session, setSession] = useState(null);
-  const [email, setEmail] = useState('central@geosocorro.local');
-  const [senha, setSenha] = useState('central123');
+  const [email, setEmail] = useState(DEMO?.email ?? '');
+  const [senha, setSenha] = useState(DEMO?.senha ?? '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -136,11 +140,11 @@ export default function App() {
           <img src={logoHorizontal} alt="GeoSocorro" style={{ height: 40, display: 'block', marginBottom: 12 }} />
           <h1 style={{ color: '#0c4a6e', margin: '8px 0' }}>Acesso da Central</h1>
           <p style={{ color: '#64748b', fontSize: 14 }}>Entre para monitorar e despachar as ocorrências recebidas.</p>
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" aria-label="E-mail" style={loginInput} />
-          <input value={senha} onChange={(e) => setSenha(e.target.value)} type="password" aria-label="Senha" style={loginInput} />
+          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="E-mail" aria-label="E-mail" autoComplete="username" required style={loginInput} />
+          <input value={senha} onChange={(e) => setSenha(e.target.value)} type="password" placeholder="Senha" aria-label="Senha" autoComplete="current-password" required style={loginInput} />
           {error ? <p style={{ color: '#b91c1c', fontSize: 13 }}>{error}</p> : null}
           <button disabled={loading} style={loginButton}>{loading ? 'Entrando...' : 'Entrar na Central'}</button>
-          <p style={{ color: '#64748b', fontSize: 11, textAlign: 'center', marginTop: 16 }}>Conta de demonstração preenchida: central@geosocorro.local</p>
+          {DEMO ? <p style={{ color: '#64748b', fontSize: 11, textAlign: 'center', marginTop: 16 }}>Conta de demonstração preenchida: {DEMO.email}</p> : null}
         </form>
       </main>
     );

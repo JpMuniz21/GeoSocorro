@@ -6,14 +6,22 @@ import Marca from '../components/Marca';
 import { useRequest } from '../context/RequestContext';
 import { geoSocorroApi } from '../services/geoSocorroApi';
 
+// Contas de demonstração do seed do backend. Só preenchem o login em desenvolvimento
+// (expo start); na versão publicada (expo export) os campos começam vazios.
+const DEMO = {
+  equipe: { email: 'socorrista3@geosocorro.local', senha: 'socorro123' },
+  usuario: { email: 'usuario@geosocorro.local', senha: 'usuario123' },
+};
+
 export default function AuthScreen() {
   const { setSession } = useRequest();
-  // /auth?perfil=socorrista abre o acesso da equipe (com a conta de demonstração da equipe).
+  // /auth?perfil=socorrista abre o acesso da equipe.
   const equipe = useLocalSearchParams().perfil === 'socorrista';
+  const demo = __DEV__ ? DEMO[equipe ? 'equipe' : 'usuario'] : null;
   const [mode, setMode] = useState('login');
   const [nome, setNome] = useState('');
-  const [email, setEmail] = useState(equipe ? 'socorrista3@geosocorro.local' : 'usuario@geosocorro.local');
-  const [senha, setSenha] = useState(equipe ? 'socorro123' : 'usuario123');
+  const [email, setEmail] = useState(demo?.email ?? '');
+  const [senha, setSenha] = useState(demo?.senha ?? '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -50,7 +58,7 @@ export default function AuthScreen() {
         <Pressable onPress={submit} disabled={loading} style={[styles.button, loading && styles.disabled]}>{loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{equipe ? 'Entrar como equipe' : mode === 'login' ? 'Entrar e solicitar ajuda' : 'Cadastrar e continuar'}</Text>}</Pressable>
         {/* Equipe não se cadastra pelo app: as contas são criadas pela Central. */}
         {equipe ? null : <Pressable onPress={() => { setError(''); setMode(mode === 'login' ? 'register' : 'login'); }}><Text style={styles.link}>{mode === 'login' ? 'Ainda não tenho conta' : 'Já tenho uma conta'}</Text></Pressable>}
-        {mode === 'login' ? <Text style={styles.demo}>Conta de demonstração preenchida: {equipe ? 'socorrista3@geosocorro.local' : 'usuario@geosocorro.local'}</Text> : null}
+        {demo && mode === 'login' ? <Text style={styles.demo}>Conta de demonstração preenchida: {demo.email}</Text> : null}
       </View>
     </SafeAreaView>
   );
